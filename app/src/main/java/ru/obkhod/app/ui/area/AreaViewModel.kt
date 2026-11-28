@@ -43,6 +43,16 @@ class AreaViewModel(app: Application, private val areaId: Long) : AndroidViewMod
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     fun deleteEntrance(id: Long) = viewModelScope.launch { entRepo.deleteEntrance(id) }
+
+    /** Частный сектор: добавление дома в служебный подъезд участка. */
+    fun addHouse(number: String, onResult: (String?) -> Unit) = viewModelScope.launch {
+        val entranceId = entRepo.firstEntranceId(areaId)
+            ?: return@launch onResult("Участок повреждён: нет служебного подъезда")
+        onResult(entRepo.addHouse(entranceId, number))
+    }
+
+    /** Частный сектор: удаление дома (мягкое, попадает в «Удалённые»). */
+    fun deleteHouse(id: Long) = viewModelScope.launch { entRepo.deleteApartment(id) }
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)

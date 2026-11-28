@@ -69,7 +69,7 @@ function revokeDevice() {
 function doPost(e) {
   try {
     const body = e && e.postData && e.postData.contents;
-    if (typeof body !== 'string' || body.length > 2_500_000) fail_('Неверный размер запроса');
+    if (typeof body !== 'string' || body.length > 2500000) fail_('Неверный размер запроса');
     let request;
     try { request = JSON.parse(body); } catch (_) { fail_('Неверный формат запроса'); }
     if (!request || request.protocol !== 1 || typeof request.token !== 'string' || !/^[a-f0-9]{64}$/.test(request.token)) {
@@ -173,7 +173,7 @@ function validateOperation_(op) {
     }
   }
   const json = JSON.stringify(op);
-  if (json.length > 45_000) fail_('Одна из записей слишком большая для Google Таблицы');
+  if (json.length > 45000) fail_('Одна из записей слишком большая для Google Таблицы');
   return json;
 }
 

@@ -136,6 +136,9 @@ fun AppNavHost(
             AreaScreen(
                 areaName = name,
                 cards = cards,
+                isPrivate = isPrivateArea,
+                onAddHouse = { number, onResult -> vm.addHouse(number, onResult) },
+                onDeleteHouse = { vm.deleteHouse(it) },
                 onOpenEntrance = { nav.navigate(Routes.entrance(it)) },
                 onBack = { nav.popBackStack() },
                 onAddEntrance = { nav.navigate("addEntrance/$areaId") },

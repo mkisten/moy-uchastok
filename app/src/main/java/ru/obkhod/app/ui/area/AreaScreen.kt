@@ -6,6 +6,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -35,6 +36,9 @@ data class EntranceCard(
 fun AreaScreen(
     areaName: String,
     cards: List<EntranceCard>,
+    isPrivate: Boolean = false,
+    onAddHouse: ((String, (String?) -> Unit) -> Unit)? = null,
+    onDeleteHouse: ((Long) -> Unit)? = null,
     onOpenEntrance: (Long) -> Unit,
     onBack: () -> Unit,
     onAddEntrance: () -> Unit,
@@ -44,6 +48,8 @@ fun AreaScreen(
 ) {
     var menuFor by remember { mutableStateOf<EntranceCard?>(null) }
     var deleteFor by remember { mutableStateOf<EntranceCard?>(null) }
+    var addHouseDialog by remember { mutableStateOf(false) }
+    var houseToDelete by remember { mutableStateOf<ru.obkhod.app.data.db.ApartmentEntity?>(null) }
 
     Scaffold(
         topBar = {
@@ -75,10 +81,14 @@ fun AreaScreen(
                 OutlinedButton(onClick = onOpenDeleted, modifier = Modifier.weight(1f)) {
                     Text("Удалённые")
                 }
-                Button(onClick = onAddEntrance, modifier = Modifier.weight(1f)) {
+                // Частный сектор: добавляются дома, не подъезды
+                Button(
+                    onClick = if (isPrivate) ({ addHouseDialog = true }) else onAddEntrance,
+                    modifier = Modifier.weight(1f),
+                ) {
                     Icon(Icons.Default.Add, contentDescription = null)
                     Spacer(Modifier.width(4.dp))
-                    Text("Подъезд")
+                    Text(if (isPrivate) "Дом" else "Подъезд")
                 }
             }
 
@@ -87,10 +97,38 @@ fun AreaScreen(
             if (cards.isEmpty()) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(
-                        "Подъездов нет.\nДобавьте первый подъезд кнопкой «+ Подъезд».",
+                        if (isPrivate) "Домов нет.\nДобавьте первый дом кнопкой «+ Дом»."
+                        else "Подъездов нет.\nДобавьте первый подъезд кнопкой «+ Подъезд».",
                         textAlign = TextAlign.Center,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                }
+            } else if (isPrivate) {
+                // Частный сектор: список домов (квартиры служебного подъезда)
+                LazyColumn(
+                    Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    val houses = cards.flatMap { it.apartments }
+                        .sortedWith(compareBy({ it.apartmentNumber }, { it.label }))
+                    items(houses, key = { it.id }) { house ->
+                        ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+                            Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text("Дом № ${house.label ?: house.apartmentNumber}", style = MaterialTheme.typography.titleMedium)
+                                    Text(
+                                        "Обработано: " + if (house.lastVisitAt != null) "да" else "нет",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.primary,
+                                    )
+                                }
+                                IconButton(onClick = { houseToDelete = house }) {
+                                    Icon(Icons.Default.Delete, contentDescription = "Удалить дом")
+                                }
+                            }
+                        }
+                    }
                 }
             } else {
                 LazyColumn(
@@ -125,6 +163,51 @@ fun AreaScreen(
                 }
             }
         }
+    }
+
+    // Диалог добавления дома (частный сектор)
+    if (addHouseDialog) {
+        var houseNumber by remember { mutableStateOf("") }
+        AlertDialog(
+            onDismissRequest = { addHouseDialog = false },
+            title = { Text("Добавить дом") },
+            text = {
+                OutlinedTextField(
+                    value = houseNumber,
+                    onValueChange = { houseNumber = it },
+                    label = { Text("Номер дома") },
+                    supportingText = { Text("Можно с буквой, например 25А") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onAddHouse?.invoke(houseNumber) { err ->
+                            if (err == null) addHouseDialog = false
+                        }
+                    },
+                    enabled = houseNumber.isNotBlank(),
+                ) { Text("Добавить") }
+            },
+            dismissButton = { TextButton(onClick = { addHouseDialog = false }) { Text("Отмена") } },
+        )
+    }
+
+    // Подтверждение удаления дома
+    houseToDelete?.let { house ->
+        AlertDialog(
+            onDismissRequest = { houseToDelete = null },
+            title = { Text("Удалить дом № ${house.label ?: house.apartmentNumber}?") },
+            text = { Text("Дом будет убран из списка (данные и история сохранятся в разделе «Удалённые»).") },
+            confirmButton = {
+                TextButton(onClick = { onDeleteHouse?.invoke(house.id); houseToDelete = null }) {
+                    Text("Удалить", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = { TextButton(onClick = { houseToDelete = null }) { Text("Отмена") } },
+        )
     }
 
     // Контекстное меню подъезда
