@@ -777,7 +777,7 @@ private fun ApartmentTile(
         Modifier
             .sizeIn(minWidth = 48.dp, minHeight = 52.dp)
             .shadow(2.dp, RoundedCornerShape(14.dp))
-            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(14.dp))
+            .background(status.tint, RoundedCornerShape(14.dp))
             .border(
                 width = if (dragging) 2.dp else 0.dp,
                 color = MaterialTheme.colorScheme.primary,
@@ -832,7 +832,7 @@ private fun ApartmentTile(
             Modifier
                 .align(Alignment.CenterStart)
                 .width(5.dp)
-                .fillMaxHeight()
+                .matchParentSize()
                 .background(stripeColor, RoundedCornerShape(topStart = 14.dp, bottomStart = 14.dp)),
         )
         // Статус CHILD — логотип ребёнка в центре плитки под номером
@@ -963,7 +963,7 @@ private fun HouseTile(
         Modifier
             .sizeIn(minWidth = 76.dp, minHeight = 56.dp)
             .shadow(2.dp, RoundedCornerShape(14.dp))
-            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(14.dp))
+            .background(status.tint, RoundedCornerShape(14.dp))
             .combinedClickable(
                 interactionSource = interaction,
                 indication = null,
@@ -976,7 +976,7 @@ private fun HouseTile(
             Modifier
                 .align(Alignment.CenterStart)
                 .width(5.dp)
-                .fillMaxHeight()
+                .matchParentSize()
                 .background(stripeColor, RoundedCornerShape(topStart = 14.dp, bottomStart = 14.dp)),
         )
         // Значки: трубка / перечёркнутая трубка / «i» — в ряд в правом верхнем углу
