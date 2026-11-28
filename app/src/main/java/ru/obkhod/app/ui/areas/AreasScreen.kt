@@ -48,7 +48,14 @@ fun AreasScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Мой участок") },
+                title = { Column {
+                    Text("Мой участок")
+                    Text(
+                        "учёта обходов",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                } },
                 actions = {
                     // «Добавить участок» — в верхней панели, чтобы не заслонять список
                     Button(onClick = onAddArea, modifier = Modifier.padding(end = 4.dp)) {
@@ -218,13 +225,19 @@ fun AreasScreen(
 @Composable
 private fun AreaCardView(card: AreaCard, onClick: () -> Unit, onMenu: () -> Unit) {
     val isPrivate = card.area.type == ru.obkhod.app.data.db.AreaType.PRIVATE.name
-    ElevatedCard(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(14.dp)) {
-            // Категория участка
+    ElevatedCard(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 2.dp),
+        shape = MaterialTheme.shapes.large,
+    ) {
+        Column(Modifier.padding(16.dp)) {
+            // Бейдж категории — тонкая рамка вместо заливки
             Surface(
-                color = if (isPrivate) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.primaryContainer,
-                contentColor = if (isPrivate) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onPrimaryContainer,
+                color = Color.Transparent,
+                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 shape = MaterialTheme.shapes.small,
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
             ) {
                 Text(
                     if (isPrivate) "Частный сектор" else "Многоквартирный дом",
@@ -236,61 +249,55 @@ private fun AreaCardView(card: AreaCard, onClick: () -> Unit, onMenu: () -> Unit
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     card.area.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.weight(1f),
                 )
                 IconButton(onClick = onMenu) { Icon(Icons.Default.MoreVert, contentDescription = "Меню") }
             }
-            Spacer(Modifier.height(4.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    if (isPrivate) {
-                        Text(
-                            "${card.stats.totalApartments} ${plural("дом", card.stats.totalApartments, "дома", "домов")}",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    } else {
-                        Text(
-                            "${card.entranceCount} ${plural("подъезд", card.entranceCount, "подъезда", "подъездов")} · " +
-                                "${card.totalFloors} ${plural("этаж", card.totalFloors, "этажа", "этажей")} · " +
-                                "${card.stats.totalApartments} ${plural("квартира", card.stats.totalApartments, "квартиры", "квартир")}",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    // Цветные чипы статусов — читаются быстрее текста
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        StatusChip("Отказ", card.stats.refused, ru.obkhod.app.ui.entrance.statusColor(ru.obkhod.app.data.db.Status.REFUSED))
-                        StatusChip("Нет дома", card.stats.noOneHome, ru.obkhod.app.ui.entrance.statusColor(ru.obkhod.app.data.db.Status.NO_ONE_HOME))
-                        StatusChip("Повтор", card.stats.repeat, ru.obkhod.app.ui.entrance.statusColor(ru.obkhod.app.data.db.Status.REPEAT))
-                        StatusChip("Нежил.", card.stats.nonResidential, ru.obkhod.app.ui.entrance.statusColor(ru.obkhod.app.data.db.Status.NON_RESIDENTIAL))
-                        StatusChip("Груб. отказ", card.stats.roughRefused, ru.obkhod.app.ui.entrance.statusColor(ru.obkhod.app.data.db.Status.ROUGH_REFUSED))
-                        ChildChip(card.stats.child, ru.obkhod.app.ui.entrance.statusColor(ru.obkhod.app.data.db.Status.CHILD))
-                        StatusChip("Без обхода", card.stats.withoutVisit, Color(0xFFF1F3F1))
-                    }
+            Text(
+                if (isPrivate) {
+                    "${card.stats.totalApartments} ${plural("дом", card.stats.totalApartments, "дома", "домов")}"
+                } else {
+                    "${card.entranceCount} ${plural("подъезд", card.entranceCount, "подъезда", "подъездов")} · " +
+                        "${card.totalFloors} ${plural("этаж", card.totalFloors, "этажа", "этажей")} · " +
+                        "${card.stats.totalApartments} ${plural("квартира", card.stats.totalApartments, "квартиры", "квартир")}"
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(12.dp))
+            // Линейный прогресс обхода
+            if (card.stats.totalApartments > 0) {
+                val fraction = card.stats.visited.toFloat() / card.stats.totalApartments
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    LinearProgressIndicator(
+                        progress = { fraction },
+                        modifier = Modifier.weight(1f).height(8.dp),
+                        strokeCap = androidx.compose.ui.graphics.StrokeCap.Round,
+                        trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                    )
+                    Text(
+                        "${card.stats.visited}/${card.stats.totalApartments}",
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            fontWeight = FontWeight.SemiBold,
+                            fontFeatureSettings = "tnum",
+                        ),
+                    )
                 }
-                // Кольцевой прогресс обхода
-                if (card.stats.totalApartments > 0) {
-                    val fraction = card.stats.visited.toFloat() / card.stats.totalApartments
-                    Box(contentAlignment = Alignment.Center, modifier = Modifier.size(52.dp)) {
-                        CircularProgressIndicator(
-                            progress = { fraction },
-                            modifier = Modifier.fillMaxSize(),
-                            strokeWidth = 5.dp,
-                            trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                        )
-                        Text(
-                            "${card.stats.visited}/${card.stats.totalApartments}",
-                            style = MaterialTheme.typography.labelMedium.copy(
-                                fontWeight = FontWeight.SemiBold,
-                                fontFeatureSettings = "tnum",
-                            ),
-                        )
-                    }
-                }
+                Spacer(Modifier.height(10.dp))
+            }
+            // Компактные чипы-точки: цветная точка + число, расшифровка — легенда фильтров
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                DotChip(card.stats.refused, ru.obkhod.app.ui.theme.statusColors(ru.obkhod.app.data.db.Status.REFUSED, false).dot)
+                DotChip(card.stats.noOneHome, ru.obkhod.app.ui.theme.statusColors(ru.obkhod.app.data.db.Status.NO_ONE_HOME, false).dot)
+                DotChip(card.stats.repeat, ru.obkhod.app.ui.theme.statusColors(ru.obkhod.app.data.db.Status.REPEAT, false).dot)
+                DotChip(card.stats.roughRefused, ru.obkhod.app.ui.theme.statusColors(ru.obkhod.app.data.db.Status.ROUGH_REFUSED, false).dot)
+                DotChip(card.stats.nonResidential, ru.obkhod.app.ui.theme.statusColors(ru.obkhod.app.data.db.Status.NON_RESIDENTIAL, false).dot)
+                ChildDotChip(card.stats.child)
+                DotChip(card.stats.withoutVisit, Color(0xFFB9BEB8))
             }
         }
     }
@@ -312,27 +319,43 @@ private fun rememberInfiniteAlpha(): Float {
     return alpha
 }
 
-/** Мини-чип статуса с цветной точкой и количеством. */
+/** Чип-точка: цветной кружок статуса + число. */
 @Composable
-private fun StatusChip(label: String, count: Int, color: Color) {
+private fun DotChip(count: Int, dotColor: Color) {
     if (count > 0) {
-        Surface(
-            color = color,
-            contentColor = Color(0xFF37474F),
-            shape = MaterialTheme.shapes.small,
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(3.dp),
         ) {
-            Row(
-                Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Box(Modifier.size(8.dp).background(Color(0x66000000), androidx.compose.foundation.shape.CircleShape))
-                Text(
-                    "$label $count",
-                    style = MaterialTheme.typography.labelSmall,
-                    maxLines = 1,
-                )
-            }
+            Box(Modifier.size(9.dp).background(dotColor, androidx.compose.foundation.shape.CircleShape))
+            Text(
+                "$count",
+                style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+    }
+}
+
+/** Чип «Ребёнок»: значок ребёнка + число. */
+@Composable
+private fun ChildDotChip(count: Int) {
+    if (count > 0) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(3.dp),
+        ) {
+            Icon(
+                Icons.Default.ChildCare,
+                contentDescription = "Ребёнок",
+                modifier = Modifier.size(12.dp),
+                tint = Color(0xFF1E88E5),
+            )
+            Text(
+                "$count",
+                style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+                color = MaterialTheme.colorScheme.onSurface,
+            )
         }
     }
 }

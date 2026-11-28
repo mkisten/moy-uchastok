@@ -203,7 +203,7 @@ fun AppNavHost(
                         history = infoHistory,
                         isPrivate = isPrivate,
                         onDismiss = { infoForId = null },
-                        onSaveNote = { phone, comment, onResult -> vm.saveNote(id, phone, comment, onResult) },
+                        onSaveNote = { phone, comment -> vm.saveNote(id, phone, comment) },
                     )
                 }
             }

@@ -150,11 +150,23 @@ fun AreaScreen(
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
-                                    Text(
-                                        "Обработано: ${card.visitedCount} / ${card.apartments.size}",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.primary,
-                                    )
+                                    Spacer(Modifier.height(6.dp))
+                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        LinearProgressIndicator(
+                                            progress = {
+                                                if (card.apartments.isEmpty()) 0f
+                                                else card.visitedCount.toFloat() / card.apartments.size
+                                            },
+                                            modifier = Modifier.weight(1f).height(6.dp),
+                                            strokeCap = androidx.compose.ui.graphics.StrokeCap.Round,
+                                            trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                                        )
+                                        Text(
+                                            "${card.visitedCount}/${card.apartments.size}",
+                                            style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+                                            color = MaterialTheme.colorScheme.primary,
+                                        )
+                                    }
                                 }
                                 IconButton(onClick = { menuFor = card }) { Icon(Icons.Default.MoreVert, "Меню") }
                             }

@@ -14,41 +14,56 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-// Светлая тема по умолчанию (п. 20 ТЗ), тёмная — как дополнение.
+// ===== Светлая тема: тёплый off-white + глубокий зелёный =====
 private val LightColors = lightColorScheme(
-    primary = Color(0xFF1E6B52),
+    primary = Color(0xFF2D6A4F),
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFB9F0D4),
-    onPrimaryContainer = Color(0xFF00251B),
+    primaryContainer = Color(0xFFD8F3E3),
+    onPrimaryContainer = Color(0xFF0B2B1F),
     secondary = Color(0xFF4B635B),
     tertiary = Color(0xFF3D6373),
-    surface = Color(0xFFFBFDF9),
-    background = Color(0xFFF6FAF6),
+    surface = Color(0xFFFFFFFF),
+    onSurface = Color(0xFF191C1A),
+    surfaceVariant = Color(0xFFF0F2EE),
+    onSurfaceVariant = Color(0xFF5B635D),
+    background = Color(0xFFFAFAF7),
+    onBackground = Color(0xFF191C1A),
+    outline = Color(0xFFDDE1DC),
+    error = Color(0xFFD32F2F),
 )
 
+// ===== Тёмная тема: угольно-тёплый фон =====
 private val DarkColors = darkColorScheme(
     primary = Color(0xFF7DDAB6),
     onPrimary = Color(0xFF00382A),
-    primaryContainer = Color(0xFF00513F),
+    primaryContainer = Color(0xFF1E4A3A),
     onPrimaryContainer = Color(0xFFB9F0D4),
-    secondary = Color(0xFFB2CCC1),
-    tertiary = Color(0xFFB4C9DB),
-    surface = Color(0xFF1A1C1A),
+    secondary = Color(0xFFA8C5BA),
+    tertiary = Color(0xFF9FC4D6),
+    surface = Color(0xFF1E211E),
+    onSurface = Color(0xFFE2E3DE),
+    surfaceVariant = Color(0xFF2A2D2A),
+    onSurfaceVariant = Color(0xFFA8ABA5),
     background = Color(0xFF121412),
+    onBackground = Color(0xFFE2E3DE),
+    outline = Color(0xFF3A3D3A),
+    error = Color(0xFFEF5350),
 )
 
 /**
- * Типографика: крупные заголовки, читаемые номера, tabular-выравнивание цифр.
- * Шрифт системный — без бандла ttf, чтобы не раздувать APK.
+ * Типографика: заголовки плотные, номера плиток с табулярными цифрами,
+ * заголовки секций — мелкий капс с разрядкой.
  */
 private val AppTypography = Typography().let { base ->
     base.copy(
         headlineSmall = base.headlineSmall.copy(fontWeight = FontWeight.Bold),
-        titleLarge = base.titleLarge.copy(fontWeight = FontWeight.SemiBold, fontSize = 21.sp),
-        titleMedium = base.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+        titleLarge = base.titleLarge.copy(fontWeight = FontWeight.Bold, fontSize = 22.sp),
+        titleMedium = base.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 17.sp),
+        titleSmall = base.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+        bodyMedium = base.bodyMedium.copy(lineHeight = 20.sp),
         labelLarge = base.labelLarge.copy(fontWeight = FontWeight.SemiBold),
         labelMedium = base.labelMedium.copy(fontWeight = FontWeight.Medium),
-        labelSmall = base.labelSmall.copy(fontWeight = FontWeight.Medium),
+        labelSmall = base.labelSmall.copy(fontWeight = FontWeight.Medium, letterSpacing = 0.4.sp),
     )
 }
 

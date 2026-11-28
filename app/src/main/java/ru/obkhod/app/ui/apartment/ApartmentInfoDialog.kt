@@ -2,7 +2,10 @@ package ru.obkhod.app.ui.apartment
 
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.rememberScrollState
@@ -22,6 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import ru.obkhod.app.data.db.Status
 import ru.obkhod.app.data.db.VisitHistoryEntity
+import ru.obkhod.app.ui.entrance.statusColor
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -81,103 +85,163 @@ data class ApartmentInfo(
  * через ACTION_DIAL (без автоматического звонка), комментарий (п. 9).
  */
 @Composable
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 fun ApartmentInfoDialog(
     info: ApartmentInfo,
     history: List<VisitHistoryEntity> = emptyList(),
     isPrivate: Boolean = false,
     onDismiss: () -> Unit,
-    onSaveNote: (String?, String?, (Boolean) -> Unit) -> Unit,
+    onSaveNote: (String?, String?) -> Unit,
 ) {
     val context = LocalContext.current
-    val focus = LocalFocusManager.current
     val noun = if (isPrivate) "Дом" else "Квартира"
-    var phoneText by rememberSaveable(info.id) { mutableStateOf(info.phone.orEmpty()) }
-    var commentText by rememberSaveable(info.id) { mutableStateOf(info.comment.orEmpty()) }
-    var saving by remember(info.id) { mutableStateOf(false) }
-    var saveFailed by remember(info.id) { mutableStateOf(false) }
-    val dialNumber = dialableNumber(phoneText)
-    AlertDialog(
-        onDismissRequest = { if (!saving) onDismiss() },
-        title = { Text("$noun № ${info.label}") },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (saveFailed) {
-                    Text("Не удалось сохранить данные. Попробуйте ещё раз.", color = MaterialTheme.colorScheme.error)
-                }
-                Text("Подъезд: ${info.entranceNumber} · Этаж: ${info.floorNumber}")
-                Text("Статус: ${statusLabel(info.status)}")
-                if (info.status == Status.CHILD) {
-                    Text("👶 ${if (isPrivate) "В доме" else "В квартире"} ребенок один дома", fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.tertiary)
-                }
-                Text("Последний обход: ${formatDateTime(info.lastVisitAt)}")
-                OutlinedTextField(
-                    value = phoneText,
-                    onValueChange = { phoneText = it },
-                    label = { Text("Телефон") },
-                    supportingText = { Text("Например: +375 29 123-45-67 или «Нет телефона»") },
-                    singleLine = true,
-                    enabled = !saving,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
-                    trailingIcon = {
-                        if (dialNumber != null) {
-                            IconButton(
-                                enabled = !saving,
-                                onClick = {
-                                    // ACTION_DIAL открывает набор номера без совершения звонка (п. 9)
-                                    context.startActivity(
-                                        Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", dialNumber, null))
-                                    )
-                                },
-                            ) { Icon(Icons.Default.Call, contentDescription = "Позвонить") }
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
+    var phoneText by remember { mutableStateOf(info.phone ?: "") }
+    var commentText by remember { mutableStateOf(info.comment ?: "") }
+
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            // Заголовок: «Квартира 19» + подзаголовок серым
+            Text(
+                "$noun ${info.label}",
+                style = MaterialTheme.typography.titleLarge,
+            )
+            Text(
+                "Подъезд ${info.entranceNumber} · Этаж ${info.floorNumber}",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            // Статусная строка
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(
+                    Modifier
+                        .size(10.dp)
+                        .background(
+                            statusColor(info.status),
+                            androidx.compose.foundation.shape.CircleShape,
+                        ),
                 )
-                OutlinedTextField(
-                    value = commentText,
-                    onValueChange = { commentText = it },
-                    label = { Text("Комментарий") },
-                    enabled = !saving,
-                    minLines = 2,
-                    modifier = Modifier.fillMaxWidth(),
+                Text(
+                    statusLabel(info.status),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
                 )
-                Spacer(Modifier.height(8.dp))
-                Text("История:", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-                if (history.isEmpty()) {
-                    Text("Обход не проводился", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                } else {
-                    Column(Modifier.heightIn(max = 200.dp).verticalScroll(rememberScrollState())) {
-                        history.forEach { rec ->
-                            Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = MaterialTheme.shapes.small, modifier = Modifier.fillMaxWidth()) {
-                                Column(Modifier.padding(6.dp)) {
-                                    Text(formatDateTime(rec.visitDate), style = MaterialTheme.typography.labelMedium)
-                                    Text(
-                                        statusLabelByName(rec.previousStatus) + " → " + statusLabelByName(rec.newStatus) +
-                                            " · " + eventTypeLabel(rec.eventType),
-                                        style = MaterialTheme.typography.bodySmall,
+            }
+
+            // Последний обход
+            Text(
+                "Последний обход: ${formatDateTime(info.lastVisitAt)}",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            // ТЕЛЕФОН
+            Text("ТЕЛЕФОН", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            OutlinedTextField(
+                value = phoneText,
+                onValueChange = { phoneText = it },
+                label = { Text("Номер или пометка") },
+                supportingText = { Text("Цифры — трубка на плитке; текст — перечёркнутая") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                trailingIcon = {
+                    if (phoneText.isNotBlank()) {
+                        IconButton(
+                            onClick = {
+                                // ACTION_DIAL открывает набор номера без совершения звонка (п. 9)
+                                context.startActivity(
+                                    Intent(Intent.ACTION_DIAL, Uri.parse("tel:${Uri.encode(phoneText)}"))
+                                )
+                            },
+                        ) { Icon(Icons.Default.Call, contentDescription = "Позвонить") }
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            // ЗАМЕТКА
+            Text("ЗАМЕТКА", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            OutlinedTextField(
+                value = commentText,
+                onValueChange = { commentText = it },
+                label = { Text("Комментарий") },
+                minLines = 2,
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            // ИСТОРИЯ — таймлайн
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("ИСТОРИЯ", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    "${history.size} " + if (history.size % 10 == 1 && history.size % 100 != 11) "запись" else "записей",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (history.isEmpty()) {
+                Text(
+                    "Обход не проводился",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else {
+                // Таймлайн: вертикальная линия + цветные узлы статусов
+                Column {
+                    history.forEachIndexed { index, rec ->
+                        Row(verticalAlignment = Alignment.Top) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Box(
+                                    Modifier
+                                        .size(10.dp)
+                                        .background(
+                                            statusColor(rec.newStatus?.let { Status.valueOf(it) } ?: Status.NONE),
+                                            androidx.compose.foundation.shape.CircleShape,
+                                        ),
+                                )
+                                if (index < history.size - 1) {
+                                    Box(
+                                        Modifier
+                                            .width(2.dp)
+                                            .height(34.dp)
+                                            .background(MaterialTheme.colorScheme.outline),
                                     )
                                 }
+                            }
+                            Spacer(Modifier.width(10.dp))
+                            Column(Modifier.padding(bottom = 12.dp)) {
+                                Text(
+                                    statusLabelByName(rec.previousStatus) + " → " + statusLabelByName(rec.newStatus),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.Medium,
+                                )
+                                Text(
+                                    formatDateTime(rec.visitDate) + " · " + eventTypeLabel(rec.eventType),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
                             }
                         }
                     }
                 }
             }
-        },
-        confirmButton = {
-            TextButton(
-                enabled = !saving,
+
+            // Сохранить — filled button на всю ширину
+            Button(
                 onClick = {
-                    focus.clearFocus()
-                    saving = true
-                    saveFailed = false
-                    onSaveNote(phoneText.trim().ifBlank { null }, commentText.trim().ifBlank { null }) { saved ->
-                        saving = false
-                        if (saved) onDismiss() else saveFailed = true
-                    }
+                    onSaveNote(phoneText.trim().ifBlank { null }, commentText.trim().ifBlank { null })
                 },
-            ) { Text(if (saving) "Сохраняем…" else "Сохранить") }
-        },
-    )
+                modifier = Modifier.fillMaxWidth().height(52.dp),
+            ) { Text("Сохранить", style = MaterialTheme.typography.titleMedium) }
+
+            Spacer(Modifier.height(16.dp))
+        }
+    }
 }
 
 /** История посещений квартиры (п. 14): от новых к старым, без перезаписи. */

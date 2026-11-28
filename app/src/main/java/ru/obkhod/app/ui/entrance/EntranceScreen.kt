@@ -38,6 +38,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.shadow
+import ru.obkhod.app.ui.theme.statusColors
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -230,6 +232,18 @@ fun EntranceScreen(
                         IconButton(onClick = { panelsExpanded = !panelsExpanded }) {
                             Icon(Icons.Default.FilterList, contentDescription = "Фильтры и статистика")
                         }
+                    }
+                    if (statistics.totalApartments > 0) {
+                        // Тонкий прогресс-бар прямо в свёрнутой строке
+                        LinearProgressIndicator(
+                            progress = {
+                                statistics.visited.toFloat() / statistics.totalApartments
+                            },
+                            modifier = Modifier.fillMaxWidth().height(4.dp),
+                            strokeCap = androidx.compose.ui.graphics.StrokeCap.Round,
+                            trackColor = MaterialTheme.colorScheme.surface,
+                        )
+                        Spacer(Modifier.height(4.dp))
                     }
                     if (filter != Filter.ALL) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -752,19 +766,22 @@ private fun ApartmentTile(
     onInfo: () -> Unit,
     onDrop: (Long, Long) -> Unit,
 ) {
-    val color by animateColorAsState(statusColor(apartment.status), animationSpec = tween(250), label = "tileColor")
+    val dark = androidx.compose.foundation.isSystemInDarkTheme()
+    val status = statusColors(apartment.status, dark)
+    val stripeColor by animateColorAsState(status.stripe, animationSpec = tween(250), label = "stripe")
     var tileRoot by remember { mutableStateOf(Offset.Zero) }
     val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     val haptic = LocalHapticFeedback.current
     val ctx = androidx.compose.ui.platform.LocalContext.current
     Box(
         Modifier
-            .sizeIn(minWidth = 48.dp, minHeight = 44.dp)
-            .background(color, RoundedCornerShape(12.dp))
+            .sizeIn(minWidth = 48.dp, minHeight = 52.dp)
+            .shadow(2.dp, RoundedCornerShape(14.dp))
+            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(14.dp))
             .border(
                 width = if (dragging) 2.dp else 0.dp,
                 color = MaterialTheme.colorScheme.primary,
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(14.dp),
             )
             .onGloballyPositioned { tileRoot = it.positionInRoot() }
             .combinedClickable(
@@ -810,88 +827,86 @@ private fun ApartmentTile(
                 )
             },
     ) {
-        // Телефон записан цифрами — маленькая неактивная трубка в кружке слева сверху
-        val numericPhone = apartment.phone?.let { p ->
-            p.none { it.isLetter() } && p.count { it.isDigit() } >= 5
-        } == true
-        if (numericPhone) {
-            Box(
-                Modifier
-                    .align(Alignment.TopStart)
-                    .size(16.dp)
-                    .background(Color.White.copy(alpha = 0.8f), androidx.compose.foundation.shape.CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    Icons.Default.Call,
-                    contentDescription = "Есть телефон",
-                    modifier = Modifier.size(11.dp),
-                    tint = Color(0xFF1B5E20),
-                )
-            }
-        } else if (!apartment.phone.isNullOrBlank()) {
-            // Телефон записан текстом — перечёркнутая трубка
-            Box(
-                Modifier
-                    .align(Alignment.TopStart)
-                    .size(16.dp),
-            ) {
-                // Линия перечёркивания — ПОД иконкой, направление сверху-слева вниз-вправо
-                Box(
-                    Modifier
-                        .align(Alignment.Center)
-                        .fillMaxWidth()
-                        .height(2.dp)
-                        .rotate(-45f)
-                        .background(Color(0xFFD32F2F)),
-                )
-                Icon(
-                    Icons.Default.Call,
-                    contentDescription = "Телефон записан текстом",
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .size(12.dp),
-                    tint = Color(0xFF616161),
-                )
-            }
-        }
-        // Статус «Ребёнок» — логотип ребёнка в нижнем левом углу (крупный, заметный)
+        // Статусная полоса слева — цвет статуса, номер всегда читаем
+        Box(
+            Modifier
+                .align(Alignment.CenterStart)
+                .width(5.dp)
+                .fillMaxHeight()
+                .background(stripeColor, RoundedCornerShape(topStart = 14.dp, bottomStart = 14.dp)),
+        )
+        // Статус CHILD — логотип ребёнка в центре плитки под номером
         if (apartment.status == Status.CHILD) {
             Icon(
                 Icons.Default.ChildCare,
                 contentDescription = "Ребёнок",
                 modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .size(20.dp)
-                    .padding(1.dp),
-                tint = Color(0xFF0D47A1),
+                    .align(Alignment.Center)
+                    .padding(top = 14.dp)
+                    .size(16.dp),
+                tint = MaterialTheme.colorScheme.primary,
             )
         }
         Text(
             apartment.label,
             style = MaterialTheme.typography.labelLarge.copy(
                 fontWeight = FontWeight.Bold,
-                fontFeatureSettings = "tnum", // табулярные цифры — номера не «прыгают» по ширине
+                fontFeatureSettings = "tnum",
             ),
-            // Номер всегда тёмный: фон плитки — светлый пастельный в обеих темах
-            color = Color(0xFF263238),
-            modifier = Modifier.align(Alignment.Center).padding(horizontal = 4.dp),
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.align(Alignment.Center).padding(horizontal = 6.dp),
         )
-        if (!apartment.comment.isNullOrBlank()) {
-            // Неактивный индикатор заметки; вся информация — в меню долгого нажатия → «Информация»
-            Icon(
-                Icons.Default.Info,
-                contentDescription = "Есть заметка",
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .size(14.dp),
-                tint = Color(0xFF455A64),
-            )
+        // Значки-индикаторы в правом верхнем углу: трубка / перечёркнутая трубка / «i»
+        Row(
+            Modifier
+                .align(Alignment.TopEnd)
+                .padding(top = 3.dp, end = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            val numericPhone = apartment.phone?.let { p ->
+                p.none { it.isLetter() } && p.count { it.isDigit() } >= 5
+            } == true
+            if (numericPhone) {
+                Icon(
+                    Icons.Default.Call,
+                    contentDescription = "Есть телефон",
+                    modifier = Modifier.size(11.dp),
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            } else if (!apartment.phone.isNullOrBlank()) {
+                Icon(
+                    Icons.Default.Call,
+                    contentDescription = "Телефон записан текстом",
+                    modifier = Modifier.size(11.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                )
+                Box(
+                    Modifier
+                        .size(12.dp)
+                        .rotate(-45f),
+                ) {
+                    Box(
+                        Modifier
+                            .align(Alignment.Center)
+                            .fillMaxWidth()
+                            .height(1.5.dp)
+                            .background(MaterialTheme.colorScheme.error),
+                    )
+                }
+            }
+            if (!apartment.comment.isNullOrBlank()) {
+                Icon(
+                    Icons.Default.Info,
+                    contentDescription = "Есть заметка",
+                    modifier = Modifier.size(11.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }
 
-/** Панель статистики заменена сворачиваемым блоком в шапке экрана. */
 
 /** Форма заметки: телефон + комментарий (п. 8). */
 @Composable
@@ -939,14 +954,16 @@ private fun HouseTile(
     onLongPress: () -> Unit,
     onInfo: () -> Unit,
 ) {
-    val color = statusColor(house.status)
+    val dark = androidx.compose.foundation.isSystemInDarkTheme()
+    val status = statusColors(house.status, dark)
+    val stripeColor by animateColorAsState(status.stripe, animationSpec = tween(250), label = "stripeH")
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     Box(
         Modifier
-            .sizeIn(minWidth = 76.dp, minHeight = 52.dp)
-            .background(color, MaterialTheme.shapes.medium)
-            .border(1.dp, Color(0xFFBDBDBD), MaterialTheme.shapes.medium)
+            .sizeIn(minWidth = 76.dp, minHeight = 56.dp)
+            .shadow(2.dp, RoundedCornerShape(14.dp))
+            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(14.dp))
             .combinedClickable(
                 interactionSource = interaction,
                 indication = null,
@@ -954,59 +971,72 @@ private fun HouseTile(
                 onClick = onTap,
             ),
     ) {
-        val numericHousePhone = house.phone?.let { p ->
-            p.none { it.isLetter() } && p.count { it.isDigit() } >= 5
-        } == true
-        if (numericHousePhone) {
-            Box(
-                Modifier
-                    .align(Alignment.TopStart)
-                    .size(16.dp)
-                    .background(Color.White.copy(alpha = 0.8f), androidx.compose.foundation.shape.CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
+        // Статусная полоса слева
+        Box(
+            Modifier
+                .align(Alignment.CenterStart)
+                .width(5.dp)
+                .fillMaxHeight()
+                .background(stripeColor, RoundedCornerShape(topStart = 14.dp, bottomStart = 14.dp)),
+        )
+        // Значки: трубка / перечёркнутая трубка / «i» — в ряд в правом верхнем углу
+        Row(
+            Modifier
+                .align(Alignment.TopEnd)
+                .padding(top = 3.dp, end = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            val numericHousePhone = house.phone?.let { p ->
+                p.none { it.isLetter() } && p.count { it.isDigit() } >= 5
+            } == true
+            if (numericHousePhone) {
                 Icon(
                     Icons.Default.Call,
                     contentDescription = "Есть телефон",
-                    modifier = Modifier.size(11.dp),
-                    tint = Color(0xFF1B5E20),
+                    modifier = Modifier.size(12.dp),
+                    tint = MaterialTheme.colorScheme.primary,
                 )
-            }
-        } else if (!house.phone.isNullOrBlank()) {
-            // Телефон записан текстом — перечёркнутая трубка
-            Box(
-                Modifier
-                    .align(Alignment.TopStart)
-                    .size(16.dp),
-            ) {
-                // Линия перечёркивания — ПОД иконкой, направление сверху-слева вниз-вправо
-                Box(
-                    Modifier
-                        .align(Alignment.Center)
-                        .fillMaxWidth()
-                        .height(2.dp)
-                        .rotate(-45f)
-                        .background(Color(0xFFD32F2F)),
-                )
+            } else if (!house.phone.isNullOrBlank()) {
                 Icon(
                     Icons.Default.Call,
                     contentDescription = "Телефон записан текстом",
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .size(12.dp),
-                    tint = Color(0xFF616161),
+                    modifier = Modifier.size(12.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                )
+                Box(
+                    Modifier
+                        .size(13.dp)
+                        .rotate(-45f),
+                ) {
+                    Box(
+                        Modifier
+                            .align(Alignment.Center)
+                            .fillMaxWidth()
+                            .height(1.5.dp)
+                            .background(MaterialTheme.colorScheme.error),
+                    )
+                }
+            }
+            if (!house.comment.isNullOrBlank()) {
+                Icon(
+                    Icons.Default.Info,
+                    contentDescription = "Есть заметка",
+                    modifier = Modifier.size(12.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
+        // Статус CHILD — логотип ребёнка в центре под номером
         if (house.status == Status.CHILD) {
             Icon(
                 Icons.Default.ChildCare,
                 contentDescription = "Ребёнок",
                 modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .size(22.dp)
-                    .padding(1.dp),
-                tint = Color(0xFF0D47A1),
+                    .align(Alignment.Center)
+                    .padding(top = 16.dp)
+                    .size(18.dp),
+                tint = MaterialTheme.colorScheme.primary,
             )
         }
         Text(
