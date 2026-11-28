@@ -50,19 +50,17 @@ fun AreasScreen(
             TopAppBar(
                 title = { Text("Мой участок") },
                 actions = {
+                    // «Добавить участок» — в верхней панели, чтобы не заслонять список
+                    Button(onClick = onAddArea, modifier = Modifier.padding(end = 4.dp)) {
+                        Icon(Icons.Default.Add, contentDescription = null)
+                        Spacer(Modifier.width(4.dp))
+                        Text("Добавить участок")
+                    }
                     // Шестерёнка настроек (п. 20 ТЗ)
                     IconButton(onClick = onOpenSettings) {
                         Icon(Icons.Default.Settings, contentDescription = "Настройки")
                     }
                 },
-            )
-        },
-        floatingActionButton = {
-            // FAB — доступен большим пальцем, одной рукой (п. 21 ТЗ)
-            ExtendedFloatingActionButton(
-                onClick = onAddArea,
-                icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                text = { Text("Добавить участок") },
             )
         },
     ) { padding ->
