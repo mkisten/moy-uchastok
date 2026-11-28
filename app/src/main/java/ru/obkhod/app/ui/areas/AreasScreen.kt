@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ChildCare
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
@@ -269,7 +270,7 @@ private fun AreaCardView(card: AreaCard, onClick: () -> Unit, onMenu: () -> Unit
                         StatusChip("Повтор", card.stats.repeat, ru.obkhod.app.ui.entrance.statusColor(ru.obkhod.app.data.db.Status.REPEAT))
                         StatusChip("Нежил.", card.stats.nonResidential, ru.obkhod.app.ui.entrance.statusColor(ru.obkhod.app.data.db.Status.NON_RESIDENTIAL))
                         StatusChip("Груб. отказ", card.stats.roughRefused, ru.obkhod.app.ui.entrance.statusColor(ru.obkhod.app.data.db.Status.ROUGH_REFUSED))
-                        StatusChip("Ребёнок", card.stats.child, ru.obkhod.app.ui.entrance.statusColor(ru.obkhod.app.data.db.Status.CHILD))
+                        ChildChip(card.stats.child, ru.obkhod.app.ui.entrance.statusColor(ru.obkhod.app.data.db.Status.CHILD))
                         StatusChip("Без обхода", card.stats.withoutVisit, Color(0xFFF1F3F1))
                     }
                 }
@@ -328,7 +329,40 @@ private fun StatusChip(label: String, count: Int, color: Color) {
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Box(Modifier.size(8.dp).background(Color(0x66000000), androidx.compose.foundation.shape.CircleShape))
-                Text("$label $count", style = MaterialTheme.typography.labelSmall)
+                Text(
+                    "$label $count",
+                    style = MaterialTheme.typography.labelSmall,
+                    maxLines = 1,
+                )
+            }
+        }
+    }
+}
+
+/** Чип «Ребёнок»: значок ребёнка вместо длинной надписи. */
+@Composable
+private fun ChildChip(count: Int, color: Color) {
+    if (count > 0) {
+        Surface(
+            color = color,
+            contentColor = Color(0xFF0D47A1),
+            shape = MaterialTheme.shapes.small,
+        ) {
+            Row(
+                Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Icon(
+                    Icons.Default.ChildCare,
+                    contentDescription = "Ребёнок",
+                    modifier = Modifier.size(14.dp),
+                )
+                Text(
+                    "$count",
+                    style = MaterialTheme.typography.labelSmall,
+                    maxLines = 1,
+                )
             }
         }
     }
