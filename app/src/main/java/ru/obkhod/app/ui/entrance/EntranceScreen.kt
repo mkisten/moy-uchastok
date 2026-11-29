@@ -211,7 +211,11 @@ fun EntranceScreen(
                             if (searchOpen) "Закрыть поиск" else if (isPrivate) "Найти дом" else "Найти квартиру",
                         )
                     }
-                    if (!isPrivate) {
+                    if (isPrivate) {
+                        IconButton(onClick = { addHouseDialog = true }) {
+                            Icon(Icons.Default.Add, contentDescription = "Добавить дом")
+                        }
+                    } else {
                         IconButton(onClick = onEditEntrance) { Icon(Icons.Default.Edit, "Редактировать подъезд") }
                     }
                 },
@@ -362,14 +366,10 @@ fun EntranceScreen(
                     }
                     if (visible.isEmpty()) {
                         Text(
-                            noMatches ?: "Домов пока нет. Нажмите «Добавить дом».",
+                            noMatches ?: "Домов пока нет. Добавьте первый дом кнопкой + вверху экрана.",
                             modifier = Modifier.padding(16.dp),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                    }
-                    Button(onClick = { addHouseDialog = true }, modifier = Modifier.padding(12.dp)) {
-                        Icon(Icons.Default.Add, contentDescription = null)
-                        Spacer(Modifier.width(4.dp)); Text("Добавить дом")
                     }
                 }
             } else {
