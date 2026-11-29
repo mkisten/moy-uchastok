@@ -39,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.luminance
 import ru.obkhod.app.ui.theme.statusColors
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -766,9 +767,14 @@ private fun ApartmentTile(
     onInfo: () -> Unit,
     onDrop: (Long, Long) -> Unit,
 ) {
-    val dark = androidx.compose.foundation.isSystemInDarkTheme()
+    // Тема определяется по фактической палитре (учитывает выбор в настройках приложения)
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val status = statusColors(apartment.status, dark)
     val stripeColor by animateColorAsState(status.stripe, animationSpec = tween(250), label = "stripe")
+    // «Грубый отказ» — плитка целиком насыщенно-красная, номер белым (опасность видно издалека)
+    val isRough = apartment.status == Status.ROUGH_REFUSED
+    val tileBg = if (isRough) Color(0xFFD32F2F) else status.tint
+    val inkColor = if (isRough) Color.White else status.ink
     var tileRoot by remember { mutableStateOf(Offset.Zero) }
     val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     val haptic = LocalHapticFeedback.current
@@ -777,7 +783,7 @@ private fun ApartmentTile(
         Modifier
             .sizeIn(minWidth = 48.dp, minHeight = 52.dp)
             .shadow(2.dp, RoundedCornerShape(14.dp))
-            .background(status.tint, RoundedCornerShape(14.dp))
+            .background(tileBg, RoundedCornerShape(14.dp))
             .border(
                 width = if (dragging) 2.dp else 0.dp,
                 color = MaterialTheme.colorScheme.primary,
@@ -833,7 +839,7 @@ private fun ApartmentTile(
                 .align(Alignment.CenterStart)
                 .width(5.dp)
                 .matchParentSize()
-                .background(stripeColor, RoundedCornerShape(topStart = 14.dp, bottomStart = 14.dp)),
+                .background(if (isRough) Color(0xFFB71C1C) else stripeColor, RoundedCornerShape(topStart = 14.dp, bottomStart = 14.dp)),
         )
         // Статус CHILD — логотип ребёнка в центре плитки под номером
         if (apartment.status == Status.CHILD) {
@@ -844,16 +850,17 @@ private fun ApartmentTile(
                     .align(Alignment.Center)
                     .padding(top = 14.dp)
                     .size(16.dp),
-                tint = MaterialTheme.colorScheme.primary,
+                tint = inkColor,
             )
         }
         Text(
             apartment.label,
-            style = MaterialTheme.typography.labelLarge.copy(
+            style = MaterialTheme.typography.titleSmall.copy(
                 fontWeight = FontWeight.Bold,
                 fontFeatureSettings = "tnum",
             ),
-            color = MaterialTheme.colorScheme.onSurface,
+            // Фон плитки всегда светлый pastel → номер фикс. тёмным в ОБЕИХ темах
+            color = if (isRough) Color.White else inkColor,
             modifier = Modifier.align(Alignment.Center).padding(horizontal = 6.dp),
         )
         // Значки-индикаторы в правом верхнем углу: трубка / перечёркнутая трубка / «i»
@@ -872,14 +879,14 @@ private fun ApartmentTile(
                     Icons.Default.Call,
                     contentDescription = "Есть телефон",
                     modifier = Modifier.size(11.dp),
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = inkColor.copy(alpha = 0.9f),
                 )
             } else if (!apartment.phone.isNullOrBlank()) {
                 Icon(
                     Icons.Default.Call,
                     contentDescription = "Телефон записан текстом",
                     modifier = Modifier.size(11.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                    tint = inkColor.copy(alpha = 0.6f),
                 )
                 Box(
                     Modifier
@@ -891,7 +898,7 @@ private fun ApartmentTile(
                             .align(Alignment.Center)
                             .fillMaxWidth()
                             .height(1.5.dp)
-                            .background(MaterialTheme.colorScheme.error),
+                            .background(if (isRough) Color.White else Color(0xFFD32F2F)),
                     )
                 }
             }
@@ -900,7 +907,7 @@ private fun ApartmentTile(
                     Icons.Default.Info,
                     contentDescription = "Есть заметка",
                     modifier = Modifier.size(11.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    tint = inkColor.copy(alpha = 0.85f),
                 )
             }
         }
@@ -954,16 +961,20 @@ private fun HouseTile(
     onLongPress: () -> Unit,
     onInfo: () -> Unit,
 ) {
-    val dark = androidx.compose.foundation.isSystemInDarkTheme()
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val status = statusColors(house.status, dark)
     val stripeColor by animateColorAsState(status.stripe, animationSpec = tween(250), label = "stripeH")
+    // «Грубый отказ» — плитка целиком насыщенно-красная, номер белым
+    val isRoughH = house.status == Status.ROUGH_REFUSED
+    val tileBgH = if (isRoughH) Color(0xFFD32F2F) else status.tint
+    val inkColorH = if (isRoughH) Color.White else status.ink
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     Box(
         Modifier
             .sizeIn(minWidth = 76.dp, minHeight = 56.dp)
             .shadow(2.dp, RoundedCornerShape(14.dp))
-            .background(status.tint, RoundedCornerShape(14.dp))
+            .background(tileBgH, RoundedCornerShape(14.dp))
             .combinedClickable(
                 interactionSource = interaction,
                 indication = null,
@@ -995,14 +1006,14 @@ private fun HouseTile(
                     Icons.Default.Call,
                     contentDescription = "Есть телефон",
                     modifier = Modifier.size(12.dp),
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = inkColorH.copy(alpha = 0.9f),
                 )
             } else if (!house.phone.isNullOrBlank()) {
                 Icon(
                     Icons.Default.Call,
                     contentDescription = "Телефон записан текстом",
                     modifier = Modifier.size(12.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                    tint = inkColorH.copy(alpha = 0.6f),
                 )
                 Box(
                     Modifier
@@ -1014,7 +1025,7 @@ private fun HouseTile(
                             .align(Alignment.Center)
                             .fillMaxWidth()
                             .height(1.5.dp)
-                            .background(MaterialTheme.colorScheme.error),
+                            .background(if (isRoughH) Color.White else Color(0xFFD32F2F)),
                     )
                 }
             }
@@ -1023,7 +1034,7 @@ private fun HouseTile(
                     Icons.Default.Info,
                     contentDescription = "Есть заметка",
                     modifier = Modifier.size(12.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    tint = inkColorH.copy(alpha = 0.85f),
                 )
             }
         }
@@ -1036,7 +1047,7 @@ private fun HouseTile(
                     .align(Alignment.Center)
                     .padding(top = 16.dp)
                     .size(18.dp),
-                tint = MaterialTheme.colorScheme.primary,
+                tint = inkColorH.copy(alpha = 0.9f),
             )
         }
         Text(
@@ -1045,8 +1056,7 @@ private fun HouseTile(
                 fontWeight = FontWeight.SemiBold,
                 fontFeatureSettings = "tnum",
             ),
-            // Номер всегда тёмный: фон плитки — светлый пастельный в обеих темах
-            color = Color(0xFF263238),
+            color = if (isRoughH) Color.White else inkColorH,
             modifier = Modifier.align(Alignment.Center).padding(horizontal = 6.dp),
         )
         if (!house.comment.isNullOrBlank()) {
