@@ -211,11 +211,7 @@ fun EntranceScreen(
                             if (searchOpen) "Закрыть поиск" else if (isPrivate) "Найти дом" else "Найти квартиру",
                         )
                     }
-                    if (isPrivate) {
-                        IconButton(onClick = { addHouseDialog = true }) {
-                            Icon(Icons.Default.Add, contentDescription = "Добавить дом")
-                        }
-                    } else {
+                    if (!isPrivate) {
                         IconButton(onClick = onEditEntrance) { Icon(Icons.Default.Edit, "Редактировать подъезд") }
                     }
                 },
@@ -350,6 +346,11 @@ fun EntranceScreen(
                 val visible = visibleFloors.flatMap { it.apartments }
                     .sortedWith(compareBy({ it.number }, { it.label }))
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                    // Кнопка добавления — СВЕРХУ списка, всегда на виду
+                    Button(onClick = { addHouseDialog = true }, modifier = Modifier.padding(12.dp)) {
+                        Icon(Icons.Default.Add, contentDescription = null)
+                        Spacer(Modifier.width(4.dp)); Text("Добавить дом")
+                    }
                     androidx.compose.foundation.layout.FlowRow(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp),
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -366,7 +367,7 @@ fun EntranceScreen(
                     }
                     if (visible.isEmpty()) {
                         Text(
-                            noMatches ?: "Домов пока нет. Добавьте первый дом кнопкой + вверху экрана.",
+                            noMatches ?: "Домов пока нет.",
                             modifier = Modifier.padding(16.dp),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
