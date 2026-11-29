@@ -149,7 +149,6 @@ fun ApartmentInfoDialog(
                 label = { Text("Номер или пометка") },
                 supportingText = { Text("Цифры — трубка на плитке; текст — перечёркнутая") },
                 singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                 trailingIcon = {
                     if (phoneText.isNotBlank()) {
                         IconButton(
