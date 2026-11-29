@@ -166,8 +166,8 @@ full-width), «Ребенок один дома» (голубой, full-width). 
   «Сброс» в коротком тапе).
 - Схема подъезда: тонкий LinearProgressIndicator в свёрнутой строке статистики.
 - AreaScreen (v1.5.3+): ОБЯЗАТЕЛЬНО сохранять private-ветку (isPrivate/onAddHouse/onDeleteHouse).
-- Не публиковать v1.6.0 в GitHub Releases без явного согласия пользователя (тестируется в
-  BlueStacks). Установочный APK: app/build/outputs/apk/release/app-release.apk (1.6.0/vc34).
+- v1.6.3 ОПУБЛИКОВАНА в GitHub Releases (пользователь одобрил редизайн, 2026-11-29):
+  последняя версия, ассет MoyUchastok-v1.6.3.apk. Все устройства обновятся по цепочке.
 - Урок: python-патчи многострочных replace требуют точных блоков — при рефакторинге шапок
   проверять, что private-ветки и вспомогательные функции (rememberInfiniteAlpha) не удаляются.
   Regex-замены по `
