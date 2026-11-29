@@ -25,8 +25,8 @@ android {
         applicationId = "ru.obkhod.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 38
-        versionName = "1.6.4"
+        versionCode = 40
+        versionName = "1.6.6"
         testInstrumentationRunner = "ru.obkhod.app.TeamSyncTestRunner"
         vectorDrawables { useSupportLibrary = true }
         buildConfigField("String", "YANDEX_CLIENT_ID", "\"$yandexClientId\"")

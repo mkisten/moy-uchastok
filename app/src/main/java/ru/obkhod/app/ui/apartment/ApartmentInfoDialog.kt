@@ -3,6 +3,7 @@ package ru.obkhod.app.ui.apartment
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -97,6 +98,8 @@ fun ApartmentInfoDialog(
     val noun = if (isPrivate) "Дом" else "Квартира"
     var phoneText by remember { mutableStateOf(info.phone ?: "") }
     var commentText by remember { mutableStateOf(info.comment ?: "") }
+    // Просмотр по умолчанию; редактирование — по кнопке-пиктограмме
+    var editing by remember { mutableStateOf(false) }
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
@@ -141,38 +144,72 @@ fun ApartmentInfoDialog(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
-            // ТЕЛЕФОН
-            Text("ТЕЛЕФОН", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            OutlinedTextField(
-                value = phoneText,
-                onValueChange = { phoneText = it },
-                label = { Text("Номер или пометка") },
-                supportingText = { Text("Цифры — трубка на плитке; текст — перечёркнутая") },
-                singleLine = true,
-                trailingIcon = {
-                    if (phoneText.isNotBlank()) {
+            if (editing) {
+                // РЕДАКТИРОВАНИЕ: поля активны
+                Text("ТЕЛЕФОН", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                OutlinedTextField(
+                    value = phoneText,
+                    onValueChange = { phoneText = it },
+                    label = { Text("Номер или пометка") },
+                    supportingText = { Text("Цифры — трубка на плитке; текст — перечёркнутая") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Text("ЗАМЕТКА", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                OutlinedTextField(
+                    value = commentText,
+                    onValueChange = { commentText = it },
+                    label = { Text("Комментарий") },
+                    minLines = 2,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            } else {
+                // ПРОСМОТР: телефон кликабелен (звонилка), комментарий текстом
+                Text("ТЕЛЕФОН", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (!phoneText.isBlank()) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        // ACTION_DIAL открывает набор номера без совершения звонка (п. 9)
+                        Text(
+                            phoneText,
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.clickable {
+                                context.startActivity(
+                                    Intent(Intent.ACTION_DIAL, Uri.parse("tel:${Uri.encode(phoneText)}"))
+                                )
+                            },
+                        )
                         IconButton(
                             onClick = {
-                                // ACTION_DIAL открывает набор номера без совершения звонка (п. 9)
                                 context.startActivity(
                                     Intent(Intent.ACTION_DIAL, Uri.parse("tel:${Uri.encode(phoneText)}"))
                                 )
                             },
                         ) { Icon(Icons.Default.Call, contentDescription = "Позвонить") }
                     }
-                },
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            // ЗАМЕТКА
-            Text("ЗАМЕТКА", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            OutlinedTextField(
-                value = commentText,
-                onValueChange = { commentText = it },
-                label = { Text("Комментарий") },
-                minLines = 2,
-                modifier = Modifier.fillMaxWidth(),
-            )
+                } else {
+                    Text(
+                        "Не указан",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
+                Text("ЗАМЕТКА", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (commentText.isBlank()) {
+                    Text(
+                        "Не указана",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                } else {
+                    Text(commentText, style = MaterialTheme.typography.bodyLarge)
+                }
+            }
 
             // ИСТОРИЯ — таймлайн
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
@@ -230,13 +267,26 @@ fun ApartmentInfoDialog(
                 }
             }
 
-            // Сохранить — filled button на всю ширину
-            Button(
-                onClick = {
-                    onSaveNote(phoneText.trim().ifBlank { null }, commentText.trim().ifBlank { null })
-                },
-                modifier = Modifier.fillMaxWidth().height(52.dp),
-            ) { Text("Сохранить", style = MaterialTheme.typography.titleMedium) }
+            if (!editing) {
+                // Редактировать — пиктограмма-кнопка на всю ширину
+                OutlinedButton(
+                    onClick = { editing = true },
+                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                ) {
+                    Icon(Icons.Default.Edit, contentDescription = null)
+                    Spacer(Modifier.width(6.dp))
+                    Text("Редактировать")
+                }
+            } else {
+                // Сохранить — применяет и возвращает к просмотру (окно остаётся открытым)
+                Button(
+                    onClick = {
+                        onSaveNote(phoneText.trim().ifBlank { null }, commentText.trim().ifBlank { null })
+                        editing = false
+                    },
+                    modifier = Modifier.fillMaxWidth().height(52.dp),
+                ) { Text("Сохранить", style = MaterialTheme.typography.titleMedium) }
+            }
 
             Spacer(Modifier.height(16.dp))
         }
