@@ -770,8 +770,8 @@ fun CrossedTubeIcon(modifier: Modifier = Modifier) {
             val h = size.height
             drawLine(
                 color = Color(0xFFD32F2F),
-                start = Offset(w * 0.08f, h * 0.08f),
-                end = Offset(w * 0.92f, h * 0.92f),
+                start = Offset(w * 0.08f, h * 0.92f),
+                end = Offset(w * 0.92f, h * 0.08f),
                 strokeWidth = 2.dp.toPx(),
                 cap = androidx.compose.ui.graphics.StrokeCap.Round,
             )
