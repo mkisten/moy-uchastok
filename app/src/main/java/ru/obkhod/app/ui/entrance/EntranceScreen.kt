@@ -3,6 +3,7 @@ package ru.obkhod.app.ui.entrance
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.border
@@ -754,6 +755,30 @@ private fun FloorRow(
 
 
 
+/** Перечёркнутая трубка: телефон записан текстом, позвонить нельзя. */
+@Composable
+fun CrossedTubeIcon(modifier: Modifier = Modifier) {
+    Box(modifier = modifier.size(16.dp), contentAlignment = Alignment.Center) {
+        Icon(
+            Icons.Default.Call,
+            contentDescription = "Телефон записан текстом",
+            modifier = Modifier.size(12.dp),
+            tint = Color(0xFF757575),
+        )
+        Canvas(Modifier.size(16.dp)) {
+            val w = size.width
+            val h = size.height
+            drawLine(
+                color = Color(0xFFD32F2F),
+                start = Offset(w * 0.08f, h * 0.08f),
+                end = Offset(w * 0.92f, h * 0.92f),
+                strokeWidth = 2.dp.toPx(),
+                cap = androidx.compose.ui.graphics.StrokeCap.Round,
+            )
+        }
+    }
+}
+
 /** Плитка квартиры с цветовым статусом и иконкой «i» (пп. 6–8). */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -841,28 +866,28 @@ private fun ApartmentTile(
                 .matchParentSize()
                 .background(if (isRough) Color(0xFFB71C1C) else stripeColor, RoundedCornerShape(topStart = 14.dp, bottomStart = 14.dp)),
         )
-        // Статус CHILD — логотип ребёнка в центре плитки под номером
-        if (apartment.status == Status.CHILD) {
-            Icon(
-                Icons.Default.ChildCare,
-                contentDescription = "Ребёнок",
-                modifier = Modifier
-                    .align(Alignment.Center)
-                    .padding(top = 14.dp)
-                    .size(16.dp),
-                tint = inkColor,
+        // Номер и логотип ребёнка (при статусе CHILD) — колонкой по центру, не перекрывая номер
+        Column(
+            Modifier.align(Alignment.Center).padding(horizontal = 6.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                apartment.label,
+                style = MaterialTheme.typography.titleSmall.copy(
+                    fontWeight = FontWeight.Bold,
+                    fontFeatureSettings = "tnum",
+                ),
+                color = if (isRough) Color.White else inkColor,
             )
+            if (apartment.status == Status.CHILD) {
+                Icon(
+                    Icons.Default.ChildCare,
+                    contentDescription = "Ребёнок",
+                    modifier = Modifier.size(18.dp),
+                    tint = if (isRough) Color.White else Color(0xFF1565C0),
+                )
+            }
         }
-        Text(
-            apartment.label,
-            style = MaterialTheme.typography.titleSmall.copy(
-                fontWeight = FontWeight.Bold,
-                fontFeatureSettings = "tnum",
-            ),
-            // Фон плитки всегда светлый pastel → номер фикс. тёмным в ОБЕИХ темах
-            color = if (isRough) Color.White else inkColor,
-            modifier = Modifier.align(Alignment.Center).padding(horizontal = 6.dp),
-        )
         // Значки-индикаторы в правом верхнем углу: трубка / перечёркнутая трубка / «i»
         Row(
             Modifier
@@ -882,25 +907,7 @@ private fun ApartmentTile(
                     tint = inkColor.copy(alpha = 0.9f),
                 )
             } else if (!apartment.phone.isNullOrBlank()) {
-                Icon(
-                    Icons.Default.Call,
-                    contentDescription = "Телефон записан текстом",
-                    modifier = Modifier.size(11.dp),
-                    tint = inkColor.copy(alpha = 0.6f),
-                )
-                Box(
-                    Modifier
-                        .size(12.dp)
-                        .rotate(-45f),
-                ) {
-                    Box(
-                        Modifier
-                            .align(Alignment.Center)
-                            .fillMaxWidth()
-                            .height(1.5.dp)
-                            .background(if (isRough) Color.White else Color(0xFFD32F2F)),
-                    )
-                }
+                CrossedTubeIcon(Modifier)
             }
             if (!apartment.comment.isNullOrBlank()) {
                 Icon(
@@ -1009,56 +1016,30 @@ private fun HouseTile(
                     tint = inkColorH.copy(alpha = 0.9f),
                 )
             } else if (!house.phone.isNullOrBlank()) {
-                Icon(
-                    Icons.Default.Call,
-                    contentDescription = "Телефон записан текстом",
-                    modifier = Modifier.size(12.dp),
-                    tint = inkColorH.copy(alpha = 0.6f),
-                )
-                Box(
-                    Modifier
-                        .size(13.dp)
-                        .rotate(-45f),
-                ) {
-                    Box(
-                        Modifier
-                            .align(Alignment.Center)
-                            .fillMaxWidth()
-                            .height(1.5.dp)
-                            .background(if (isRoughH) Color.White else Color(0xFFD32F2F)),
-                    )
-                }
-            }
-            if (!house.comment.isNullOrBlank()) {
-                Icon(
-                    Icons.Default.Info,
-                    contentDescription = "Есть заметка",
-                    modifier = Modifier.size(12.dp),
-                    tint = inkColorH.copy(alpha = 0.85f),
-                )
+                CrossedTubeIcon(Modifier)
             }
         }
-        // Статус CHILD — логотип ребёнка в центре под номером
-        if (house.status == Status.CHILD) {
-            Icon(
-                Icons.Default.ChildCare,
-                contentDescription = "Ребёнок",
-                modifier = Modifier
-                    .align(Alignment.Center)
-                    .padding(top = 16.dp)
-                    .size(18.dp),
-                tint = inkColorH.copy(alpha = 0.9f),
+        Column(
+            Modifier.align(Alignment.Center).padding(horizontal = 6.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                house.label,
+                style = MaterialTheme.typography.titleSmall.copy(
+                    fontWeight = FontWeight.SemiBold,
+                    fontFeatureSettings = "tnum",
+                ),
+                color = if (isRoughH) Color.White else inkColorH,
             )
+            if (house.status == Status.CHILD) {
+                Icon(
+                    Icons.Default.ChildCare,
+                    contentDescription = "Ребёнок",
+                    modifier = Modifier.size(18.dp),
+                    tint = if (isRoughH) Color.White else Color(0xFF1565C0),
+                )
+            }
         }
-        Text(
-            house.label,
-            style = MaterialTheme.typography.titleSmall.copy(
-                fontWeight = FontWeight.SemiBold,
-                fontFeatureSettings = "tnum",
-            ),
-            color = if (isRoughH) Color.White else inkColorH,
-            modifier = Modifier.align(Alignment.Center).padding(horizontal = 6.dp),
-        )
         if (!house.comment.isNullOrBlank()) {
             // Неактивный индикатор заметки; вся информация — в меню долгого нажатия → «Информация»
             Icon(
