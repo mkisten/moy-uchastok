@@ -882,12 +882,12 @@ private fun ApartmentTile(
                 )
             }
         }
-        // Значки-индикаторы в правом верхнем углу: трубка / перечёркнутая трубка / «i»
+        // Значки-индикаторы справа у края плитки: трубка / перечёркнутая трубка / «i»
         Row(
             Modifier
-                .align(Alignment.TopEnd)
-                .padding(top = 3.dp, end = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
+                .align(Alignment.CenterEnd)
+                .padding(end = 5.dp),
+            horizontalArrangement = Arrangement.spacedBy(3.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val numericPhone = apartment.phone?.let { p ->
@@ -897,7 +897,7 @@ private fun ApartmentTile(
                 Icon(
                     Icons.Default.Call,
                     contentDescription = "Есть телефон",
-                    modifier = Modifier.size(11.dp),
+                    modifier = Modifier.size(13.dp),
                     tint = inkColor.copy(alpha = 0.9f),
                 )
             } else if (!apartment.phone.isNullOrBlank()) {
@@ -907,7 +907,7 @@ private fun ApartmentTile(
                 Icon(
                     Icons.Default.Info,
                     contentDescription = "Есть заметка",
-                    modifier = Modifier.size(11.dp),
+                    modifier = Modifier.size(15.dp),
                     tint = inkColor.copy(alpha = 0.85f),
                 )
             }
@@ -991,28 +991,6 @@ private fun HouseTile(
                 .matchParentSize()
                 .background(stripeColor, RoundedCornerShape(topStart = 14.dp, bottomStart = 14.dp)),
         )
-        // Значки: трубка / перечёркнутая трубка / «i» — в ряд в правом верхнем углу
-        Row(
-            Modifier
-                .align(Alignment.TopEnd)
-                .padding(top = 3.dp, end = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            val numericHousePhone = house.phone?.let { p ->
-                p.none { it.isLetter() } && p.count { it.isDigit() } >= 5
-            } == true
-            if (numericHousePhone) {
-                Icon(
-                    Icons.Default.Call,
-                    contentDescription = "Есть телефон",
-                    modifier = Modifier.size(12.dp),
-                    tint = inkColorH.copy(alpha = 0.9f),
-                )
-            } else if (!house.phone.isNullOrBlank()) {
-                CrossedTubeIcon(Modifier)
-            }
-        }
         Column(
             Modifier.align(Alignment.Center).padding(horizontal = 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -1034,16 +1012,35 @@ private fun HouseTile(
                 )
             }
         }
-        if (!house.comment.isNullOrBlank()) {
-            // Неактивный индикатор заметки; вся информация — в меню долгого нажатия → «Информация»
-            Icon(
-                Icons.Default.Info,
-                contentDescription = "Есть заметка",
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .size(14.dp),
-                tint = Color(0xFF455A64),
-            )
+        // Значки справа у края плитки: трубка / перечёркнутая трубка / «i»
+        Row(
+            Modifier
+                .align(Alignment.CenterEnd)
+                .padding(end = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(3.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            val numericHousePhone = house.phone?.let { p ->
+                p.none { it.isLetter() } && p.count { it.isDigit() } >= 5
+            } == true
+            if (numericHousePhone) {
+                Icon(
+                    Icons.Default.Call,
+                    contentDescription = "Есть телефон",
+                    modifier = Modifier.size(13.dp),
+                    tint = inkColorH.copy(alpha = 0.9f),
+                )
+            } else if (!house.phone.isNullOrBlank()) {
+                CrossedTubeIcon(Modifier)
+            }
+            if (!house.comment.isNullOrBlank()) {
+                Icon(
+                    Icons.Default.Info,
+                    contentDescription = "Есть заметка",
+                    modifier = Modifier.size(15.dp),
+                    tint = inkColorH.copy(alpha = 0.85f),
+                )
+            }
         }
     }
 }
