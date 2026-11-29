@@ -882,35 +882,34 @@ private fun ApartmentTile(
                 )
             }
         }
-        // Значки-индикаторы справа у края плитки: трубка / перечёркнутая трубка / «i»
-        Row(
-            Modifier
-                .align(Alignment.CenterEnd)
-                .padding(end = 5.dp),
-            horizontalArrangement = Arrangement.spacedBy(3.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            val numericPhone = apartment.phone?.let { p ->
-                p.none { it.isLetter() } && p.count { it.isDigit() } >= 5
-            } == true
-            if (numericPhone) {
-                Icon(
-                    Icons.Default.Call,
-                    contentDescription = "Есть телефон",
-                    modifier = Modifier.size(13.dp),
-                    tint = inkColor.copy(alpha = 0.9f),
-                )
-            } else if (!apartment.phone.isNullOrBlank()) {
-                CrossedTubeIcon(Modifier)
-            }
-            if (!apartment.comment.isNullOrBlank()) {
-                Icon(
-                    Icons.Default.Info,
-                    contentDescription = "Есть заметка",
-                    modifier = Modifier.size(15.dp),
-                    tint = inkColor.copy(alpha = 0.85f),
-                )
-            }
+        // Трубка / перечёркнутая трубка — левый верхний угол
+        val numericPhone = apartment.phone?.let { p ->
+            p.none { it.isLetter() } && p.count { it.isDigit() } >= 5
+        } == true
+        if (numericPhone) {
+            Icon(
+                Icons.Default.Call,
+                contentDescription = "Есть телефон",
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(start = 7.dp, top = 4.dp)
+                    .size(13.dp),
+                tint = inkColor.copy(alpha = 0.9f),
+            )
+        } else if (!apartment.phone.isNullOrBlank()) {
+            CrossedTubeIcon(Modifier.align(Alignment.TopStart).padding(start = 6.dp, top = 3.dp))
+        }
+        // «i» (есть заметка) — правый верхний угол
+        if (!apartment.comment.isNullOrBlank()) {
+            Icon(
+                Icons.Default.Info,
+                contentDescription = "Есть заметка",
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(end = 6.dp, top = 3.dp)
+                    .size(15.dp),
+                tint = inkColor.copy(alpha = 0.85f),
+            )
         }
     }
 }
@@ -1012,35 +1011,34 @@ private fun HouseTile(
                 )
             }
         }
-        // Значки справа у края плитки: трубка / перечёркнутая трубка / «i»
-        Row(
-            Modifier
-                .align(Alignment.CenterEnd)
-                .padding(end = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(3.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            val numericHousePhone = house.phone?.let { p ->
-                p.none { it.isLetter() } && p.count { it.isDigit() } >= 5
-            } == true
-            if (numericHousePhone) {
-                Icon(
-                    Icons.Default.Call,
-                    contentDescription = "Есть телефон",
-                    modifier = Modifier.size(13.dp),
-                    tint = inkColorH.copy(alpha = 0.9f),
-                )
-            } else if (!house.phone.isNullOrBlank()) {
-                CrossedTubeIcon(Modifier)
-            }
-            if (!house.comment.isNullOrBlank()) {
-                Icon(
-                    Icons.Default.Info,
-                    contentDescription = "Есть заметка",
-                    modifier = Modifier.size(15.dp),
-                    tint = inkColorH.copy(alpha = 0.85f),
-                )
-            }
+        // Трубка / перечёркнутая трубка — левый верхний угол
+        val numericHousePhone = house.phone?.let { p ->
+            p.none { it.isLetter() } && p.count { it.isDigit() } >= 5
+        } == true
+        if (numericHousePhone) {
+            Icon(
+                Icons.Default.Call,
+                contentDescription = "Есть телефон",
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(start = 7.dp, top = 4.dp)
+                    .size(13.dp),
+                tint = inkColorH.copy(alpha = 0.9f),
+            )
+        } else if (!house.phone.isNullOrBlank()) {
+            CrossedTubeIcon(Modifier.align(Alignment.TopStart).padding(start = 6.dp, top = 3.dp))
+        }
+        // «i» (есть заметка) — правый верхний угол
+        if (!house.comment.isNullOrBlank()) {
+            Icon(
+                Icons.Default.Info,
+                contentDescription = "Есть заметка",
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(end = 6.dp, top = 3.dp)
+                    .size(15.dp),
+                tint = inkColorH.copy(alpha = 0.85f),
+            )
         }
     }
 }
