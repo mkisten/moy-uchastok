@@ -202,16 +202,14 @@ fun EntranceScreen(
                     IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Назад") }
                 },
                 actions = {
-                    IconButton(onClick = {
-                        searchOpen = !searchOpen
-                        if (!searchOpen) searchQuery = ""
-                    }) {
-                        Icon(
-                            if (searchOpen) Icons.Default.Close else Icons.Default.Search,
-                            if (searchOpen) "Закрыть поиск" else if (isPrivate) "Найти дом" else "Найти квартиру",
-                        )
-                    }
-                    if (!isPrivate) {
+                    // Частный сектор: подписанная кнопка «+ Дом» вместо иконки поиска
+                    if (isPrivate) {
+                        Button(onClick = { addHouseDialog = true }) {
+                            Icon(Icons.Default.Add, contentDescription = null)
+                            Spacer(Modifier.width(4.dp))
+                            Text("Дом")
+                        }
+                    } else {
                         IconButton(onClick = onEditEntrance) { Icon(Icons.Default.Edit, "Редактировать подъезд") }
                     }
                 },
@@ -346,15 +344,10 @@ fun EntranceScreen(
                 val visible = visibleFloors.flatMap { it.apartments }
                     .sortedWith(compareBy({ it.number }, { it.label }))
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                    // Кнопка добавления — СВЕРХУ списка, всегда на виду
-                    Button(onClick = { addHouseDialog = true }, modifier = Modifier.padding(12.dp)) {
-                        Icon(Icons.Default.Add, contentDescription = null)
-                        Spacer(Modifier.width(4.dp)); Text("Добавить дом")
-                    }
                     androidx.compose.foundation.layout.FlowRow(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                        modifier = Modifier.fillMaxWidth().padding(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         visible.forEach { apt ->
                             HouseTile(
@@ -367,7 +360,7 @@ fun EntranceScreen(
                     }
                     if (visible.isEmpty()) {
                         Text(
-                            noMatches ?: "Домов пока нет.",
+                            noMatches ?: "Домов пока нет. Добавьте через + вверху экрана.",
                             modifier = Modifier.padding(16.dp),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
