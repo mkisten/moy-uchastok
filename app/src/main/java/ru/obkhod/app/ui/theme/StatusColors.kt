@@ -15,22 +15,22 @@ val INK_LIGHT = Color(0xFFE2E3DE)
 
 fun statusColors(status: Status, dark: Boolean): StatusColors = when (status) {
     Status.REFUSED -> StatusColors(
-        stripe = Color(0xFFE57373), tint = Color(0xFFFFEBEE), dot = Color(0xFFE57373), ink = INK_DARK,
+        stripe = Color(0xFFEF5350), tint = Color(0xFFFFCDD2), dot = Color(0xFFEF5350), ink = INK_DARK,
     )
     Status.ROUGH_REFUSED -> StatusColors(
-        stripe = Color(0xFFD32F2F), tint = Color(0xFFFFCDD2), dot = Color(0xFFD32F2F), ink = INK_DARK,
+        stripe = Color(0xFFB71C1C), tint = Color(0xFFEF9A9A), dot = Color(0xFFD32F2F), ink = INK_DARK,
     )
     Status.NO_ONE_HOME -> StatusColors(
-        stripe = Color(0xFFFBC02D), tint = Color(0xFFFFF9C4), dot = Color(0xFFF9A825), ink = INK_DARK,
+        stripe = Color(0xFFF9A825), tint = Color(0xFFFFF176), dot = Color(0xFFF9A825), ink = INK_DARK,
     )
     Status.REPEAT -> StatusColors(
-        stripe = Color(0xFF66BB6A), tint = Color(0xFFE8F5E9), dot = Color(0xFF43A047), ink = INK_DARK,
+        stripe = Color(0xFF43A047), tint = Color(0xFFA5D6A7), dot = Color(0xFF43A047), ink = INK_DARK,
     )
     Status.NON_RESIDENTIAL -> StatusColors(
-        stripe = Color(0xFF90A4AE), tint = Color(0xFFECEFF1), dot = Color(0xFF78909C), ink = INK_DARK,
+        stripe = Color(0xFF78909C), tint = Color(0xFFB0BEC5), dot = Color(0xFF78909C), ink = INK_DARK,
     )
     Status.CHILD -> StatusColors(
-        stripe = Color(0xFF64B5F6), tint = Color(0xFFE3F2FD), dot = Color(0xFF1E88E5), ink = INK_DARK,
+        stripe = Color(0xFF42A5F5), tint = Color(0xFF90CAF9), dot = Color(0xFF1E88E5), ink = INK_DARK,
     )
     Status.NONE -> if (dark) StatusColors(
         stripe = Color(0xFF4A4D4A), tint = Color(0xFF2A2D2A), dot = Color(0xFF6B6E6B), ink = INK_LIGHT,
