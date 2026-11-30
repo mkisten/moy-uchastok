@@ -52,7 +52,10 @@ object UpdateChecker {
             if (!isNewer(tag, currentVersion)) return null
 
             val assets = json.optJSONArray("assets")
-            var apkUrl = json.optString("html_url", "")
+            // Ссылка ТОЛЬКО из ассета .apk: fallback на html_url запрещён —
+            // иначе DownloadManager скачает HTML-страницу релиза и установщик
+            // выдаст «пакет недействителен» (случай v1.7.6).
+            var apkUrl: String? = null
             if (assets != null) {
                 for (i in 0 until assets.length()) {
                     val asset = assets.getJSONObject(i)
@@ -62,6 +65,7 @@ object UpdateChecker {
                     }
                 }
             }
+            apkUrl ?: return null
             UpdateInfo(
                 version = tag.removePrefix("v"),
                 changelog = json.optString("body", "").trim(),
