@@ -791,10 +791,12 @@ private fun ApartmentTile(
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val status = statusColors(apartment.status, dark)
     val stripeColor by animateColorAsState(status.stripe, animationSpec = tween(250), label = "stripe")
-    // «Грубый отказ» — тот же красный, что и «Отказ»; различает пиктограмма под номером
+    // «Грубый отказ» — тот же ярко-красный, что и «Отказ»; различает пиктограмма под номером
     val isRough = apartment.status == Status.ROUGH_REFUSED
     val tileBg = status.tint
     val inkColor = status.ink
+    // Тема для слабовидящих: полоса 8dp и чёрная рамка 1.5dp для явных границ
+    val hc = ru.obkhod.app.ui.theme.LocalHighContrast.current
     var tileRoot by remember { mutableStateOf(Offset.Zero) }
     val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     val haptic = LocalHapticFeedback.current
@@ -805,8 +807,8 @@ private fun ApartmentTile(
             .shadow(2.dp, RoundedCornerShape(14.dp))
             .background(tileBg, RoundedCornerShape(14.dp))
             .border(
-                width = if (dragging) 2.dp else 0.dp,
-                color = MaterialTheme.colorScheme.primary,
+                width = if (dragging) 2.dp else if (hc) 1.5.dp else 0.dp,
+                color = if (dragging) MaterialTheme.colorScheme.primary else Color.Black,
                 shape = RoundedCornerShape(14.dp),
             )
             .onGloballyPositioned { tileRoot = it.positionInRoot() }
@@ -853,11 +855,11 @@ private fun ApartmentTile(
                 )
             },
     ) {
-        // Статусная полоса слева — цвет статуса, номер всегда читаем
+        // Статусная полоса слева — цвет статуса, номер всегда читаем (в HC-теме толще)
         Box(
             Modifier
                 .align(Alignment.CenterStart)
-                .width(5.dp)
+                .width(if (hc) 8.dp else 5.dp)
                 .matchParentSize()
                 .background(stripeColor, RoundedCornerShape(topStart = 14.dp, bottomStart = 14.dp)),
         )
@@ -882,12 +884,12 @@ private fun ApartmentTile(
                     tint = Color(0xFF1565C0),
                 )
             } else if (isRough) {
-                // «Грубый отказ»: недовольное лицо — тот же красный фон, что у «Отказа»
+                // «Грубый отказ»: белое недовольное лицо на ярко-красной плитке
                 Icon(
                     Icons.Default.SentimentVeryDissatisfied,
                     contentDescription = "Грубый отказ",
                     modifier = Modifier.size(18.dp),
-                    tint = Color(0xFFD32F2F),
+                    tint = Color.White,
                 )
             }
         }
@@ -977,6 +979,8 @@ private fun HouseTile(
     val isRoughH = house.status == Status.ROUGH_REFUSED
     val tileBgH = status.tint
     val inkColorH = status.ink
+    // Тема для слабовидящих: полоса 8dp и чёрная рамка 1.5dp для явных границ
+    val hc = ru.obkhod.app.ui.theme.LocalHighContrast.current
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     Box(
@@ -984,6 +988,11 @@ private fun HouseTile(
             .sizeIn(minWidth = 76.dp, minHeight = 56.dp)
             .shadow(2.dp, RoundedCornerShape(14.dp))
             .background(tileBgH, RoundedCornerShape(14.dp))
+            .border(
+                width = if (hc) 1.5.dp else 0.dp,
+                color = Color.Black,
+                shape = RoundedCornerShape(14.dp),
+            )
             .combinedClickable(
                 interactionSource = interaction,
                 indication = null,
@@ -991,11 +1000,11 @@ private fun HouseTile(
                 onClick = onTap,
             ),
     ) {
-        // Статусная полоса слева
+        // Статусная полоса слева (в HC-теме толще)
         Box(
             Modifier
                 .align(Alignment.CenterStart)
-                .width(5.dp)
+                .width(if (hc) 8.dp else 5.dp)
                 .matchParentSize()
                 .background(stripeColor, RoundedCornerShape(topStart = 14.dp, bottomStart = 14.dp)),
         )
@@ -1019,12 +1028,12 @@ private fun HouseTile(
                     tint = Color(0xFF1565C0),
                 )
             } else if (isRoughH) {
-                // «Грубый отказ»: недовольное лицо — тот же красный фон, что у «Отказа»
+                // «Грубый отказ»: белое недовольное лицо на ярко-красной плитке
                 Icon(
                     Icons.Default.SentimentVeryDissatisfied,
                     contentDescription = "Грубый отказ",
                     modifier = Modifier.size(18.dp),
-                    tint = Color(0xFFD32F2F),
+                    tint = Color.White,
                 )
             }
         }

@@ -10,8 +10,8 @@ import kotlinx.coroutines.flow.map
 
 private val Context.dataStore by preferencesDataStore(name = "settings")
 
-/** Режим темы: системная / светлая / тёмная (п. 20 ТЗ). */
-enum class ThemeMode { SYSTEM, LIGHT, DARK }
+/** Режим темы: системная / светлая / тёмная / для слабовидящих (п. 20 ТЗ). */
+enum class ThemeMode { SYSTEM, LIGHT, DARK, HIGH_CONTRAST }
 
 data class ThemeSettings(
     val mode: ThemeMode = ThemeMode.SYSTEM,

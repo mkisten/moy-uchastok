@@ -37,12 +37,14 @@ class MainActivity : ComponentActivity() {
             val themeSettings by remember {
                 ru.obkhod.app.ui.theme.ThemePrefs.flow(this)
             }.collectAsState(initial = ru.obkhod.app.ui.theme.ThemeSettings())
+            val highContrast = themeSettings.mode == ru.obkhod.app.ui.theme.ThemeMode.HIGH_CONTRAST
             val darkTheme = when (themeSettings.mode) {
                 ru.obkhod.app.ui.theme.ThemeMode.SYSTEM -> androidx.compose.foundation.isSystemInDarkTheme()
-                ru.obkhod.app.ui.theme.ThemeMode.LIGHT -> false
+                // Тема для слабовидящих — всегда светлая (чистый белый фон)
+                ru.obkhod.app.ui.theme.ThemeMode.LIGHT, ru.obkhod.app.ui.theme.ThemeMode.HIGH_CONTRAST -> false
                 ru.obkhod.app.ui.theme.ThemeMode.DARK -> true
             }
-            ObkhodTheme(darkTheme = darkTheme, dynamicColor = themeSettings.dynamicColor) {
+            ObkhodTheme(darkTheme = darkTheme, dynamicColor = themeSettings.dynamicColor, highContrast = highContrast) {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     val nav = rememberNavController()
                     AppNavHost(

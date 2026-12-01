@@ -18,6 +18,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.SentimentVeryDissatisfied
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -294,7 +295,7 @@ private fun AreaCardView(card: AreaCard, onClick: () -> Unit, onMenu: () -> Unit
                 DotChip(card.stats.refused, ru.obkhod.app.ui.theme.statusColors(ru.obkhod.app.data.db.Status.REFUSED, false).dot)
                 DotChip(card.stats.noOneHome, ru.obkhod.app.ui.theme.statusColors(ru.obkhod.app.data.db.Status.NO_ONE_HOME, false).dot)
                 DotChip(card.stats.repeat, ru.obkhod.app.ui.theme.statusColors(ru.obkhod.app.data.db.Status.REPEAT, false).dot)
-                DotChip(card.stats.roughRefused, ru.obkhod.app.ui.theme.statusColors(ru.obkhod.app.data.db.Status.ROUGH_REFUSED, false).dot)
+                RoughIconChip(card.stats.roughRefused)
                 DotChip(card.stats.nonResidential, ru.obkhod.app.ui.theme.statusColors(ru.obkhod.app.data.db.Status.NON_RESIDENTIAL, false).dot)
                 ChildDotChip(card.stats.child)
                 DotChip(card.stats.withoutVisit, Color(0xFFB9BEB8))
@@ -339,8 +340,7 @@ private fun DotChip(count: Int, dotColor: Color) {
 
 /** Чип «Ребёнок»: значок ребёнка + число. */
 @Composable
-private fun ChildDotChip(count: Int) {
-    if (count > 0) {
+private fun ChildDotChip(count: Int) {    if (count > 0) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(3.dp),
@@ -350,6 +350,29 @@ private fun ChildDotChip(count: Int) {
                 contentDescription = "Ребёнок",
                 modifier = Modifier.size(12.dp),
                 tint = Color(0xFF1E88E5),
+            )
+            Text(
+                "$count",
+                style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+    }
+}
+
+/** Чип «Грубый отказ»: красная пиктограмма недовольного лица + число. */
+@Composable
+private fun RoughIconChip(count: Int) {
+    if (count > 0) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(3.dp),
+        ) {
+            Icon(
+                Icons.Default.SentimentVeryDissatisfied,
+                contentDescription = "Грубый отказ",
+                modifier = Modifier.size(13.dp),
+                tint = Color(0xFFD32F2F),
             )
             Text(
                 "$count",

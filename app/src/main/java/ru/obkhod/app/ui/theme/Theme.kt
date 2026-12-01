@@ -9,9 +9,13 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.sp
 
 // ===== Светлая тема: тёплый off-white + глубокий зелёный =====
@@ -67,14 +71,41 @@ private val AppTypography = Typography().let { base ->
     )
 }
 
+// ===== Тема для слабовидящих: чистый белый фон, чёрный текст, тёмно-синие акценты =====
+private val HighContrastColors = lightColorScheme(
+    primary = Color(0xFF0D47A1),
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFFBBDEFB),
+    onPrimaryContainer = Color(0xFF000000),
+    secondary = Color(0xFF37474F),
+    tertiary = Color(0xFF0D47A1),
+    surface = Color(0xFFFFFFFF),
+    onSurface = Color(0xFF000000),
+    surfaceVariant = Color(0xFFF5F5F5),
+    onSurfaceVariant = Color(0xFF212121),
+    background = Color(0xFFFFFFFF),
+    onBackground = Color(0xFF000000),
+    outline = Color(0xFF000000),
+    error = Color(0xFFD32F2F),
+)
+
+/** Признак темы для слабовидящих: утолщённые полосы/рамки плиток и другие усиления контраста. */
+val LocalHighContrast = staticCompositionLocalOf { false }
+
+/** Множитель масштаба интерфейса в теме для слабовидящих. */
+const val HIGH_CONTRAST_SCALE = 1.3f
+
 @Composable
 fun ObkhodTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     // Динамический цвет Material You (Android 12+) — палитра от обоев устройства
     dynamicColor: Boolean = true,
+    highContrast: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val colorScheme = when {
+        // Тема для слабовидящих: фиксированная контрастная палитра, динамический цвет отключён
+        highContrast -> HighContrastColors
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
@@ -82,9 +113,19 @@ fun ObkhodTheme(
         darkTheme -> DarkColors
         else -> LightColors
     }
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = AppTypography,
-        content = content,
-    )
+    // В теме для слабовидящих весь интерфейс масштабируется на 30% через LocalDensity:
+    // все sp/dp по всему приложению растут автоматически, экраны править не нужно.
+    val base = LocalDensity.current
+    val scaled = if (highContrast) {
+        Density(base.density * HIGH_CONTRAST_SCALE, base.fontScale * HIGH_CONTRAST_SCALE)
+    } else base
+    CompositionLocalProvider(LocalHighContrast provides highContrast) {
+        androidx.compose.runtime.CompositionLocalProvider(LocalDensity provides scaled) {
+            MaterialTheme(
+                colorScheme = colorScheme,
+                typography = AppTypography,
+                content = content,
+            )
+        }
+    }
 }

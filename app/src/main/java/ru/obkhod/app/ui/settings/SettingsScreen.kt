@@ -35,7 +35,7 @@ import ru.obkhod.app.ui.viewModelFactory
  * Раздел «Экспорт и резервное копирование» + настройки (пп. 16–18, 20 ТЗ).
  * Файлы сохраняются через Storage Access Framework.
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(onBack: () -> Unit, exportAreaId: Long? = null, onOpenCloud: () -> Unit = {}, onOpenYandex: () -> Unit = {}) {
     val context = LocalContext.current
@@ -136,12 +136,15 @@ fun SettingsScreen(onBack: () -> Unit, exportAreaId: Long? = null, onOpenCloud: 
             }
             Text("Тема", style = MaterialTheme.typography.titleMedium)
 
-            // Выбор режима темы (п. 20 ТЗ)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Выбор режима темы (п. 20 ТЗ); FlowRow — 4 чипа переносятся на узких экранах
+            androidx.compose.foundation.layout.FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 listOf(
                     ru.obkhod.app.ui.theme.ThemeMode.SYSTEM to "Системная",
                     ru.obkhod.app.ui.theme.ThemeMode.LIGHT to "Светлая",
                     ru.obkhod.app.ui.theme.ThemeMode.DARK to "Тёмная",
+                    ru.obkhod.app.ui.theme.ThemeMode.HIGH_CONTRAST to "Слабовидящим",
                 ).forEach { (mode, label) ->
                     FilterChip(
                         selected = themeSettings.mode == mode,
@@ -149,6 +152,13 @@ fun SettingsScreen(onBack: () -> Unit, exportAreaId: Long? = null, onOpenCloud: 
                         label = { Text(label) },
                     )
                 }
+            }
+            if (themeSettings.mode == ru.obkhod.app.ui.theme.ThemeMode.HIGH_CONTRAST) {
+                Text(
+                    "Крупный масштаб и высокий контраст: всё приложение увеличено на 30%.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
