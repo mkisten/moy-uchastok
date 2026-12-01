@@ -372,7 +372,7 @@ private fun RoughIconChip(count: Int) {
                 Icons.Default.SentimentVeryDissatisfied,
                 contentDescription = "Грубый отказ",
                 modifier = Modifier.size(13.dp),
-                tint = Color(0xFFD32F2F),
+                tint = Color(0xFFB71C1C),
             )
             Text(
                 "$count",

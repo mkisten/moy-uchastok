@@ -20,7 +20,8 @@ fun statusColors(status: Status, dark: Boolean): StatusColors = when (status) {
         stripe = Color(0xFFB71C1C), tint = Color(0xFFE53935), dot = Color(0xFFD32F2F), ink = INK_LIGHT,
     )
     Status.ROUGH_REFUSED -> StatusColors(
-        stripe = Color(0xFFB71C1C), tint = Color(0xFFE53935), dot = Color(0xFFD32F2F), ink = INK_LIGHT,
+        // Ярко-бордовый — явно отличается от обычного красного «Отказа»
+        stripe = Color(0xFF7F0000), tint = Color(0xFFB71C1C), dot = Color(0xFFB71C1C), ink = INK_LIGHT,
     )
     Status.NO_ONE_HOME -> StatusColors(
         stripe = Color(0xFFF9A825), tint = Color(0xFFFFF176), dot = Color(0xFFF9A825), ink = INK_DARK,

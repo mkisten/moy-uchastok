@@ -82,7 +82,7 @@ enum class Filter(val label: String) {
 
 fun statusColor(status: Status): Color = when (status) {
     Status.REFUSED -> Color(0xFFE53935)        // ярко-красный, как плитка «Отказа»
-    Status.ROUGH_REFUSED -> Color(0xFFE53935)  // грубый отказ — тот же ярко-красный
+    Status.ROUGH_REFUSED -> Color(0xFFB71C1C)  // грубый отказ — ярко-бордовый
     Status.NO_ONE_HOME -> Color(0xFFFFF59D)    // жёлтый
     Status.REPEAT -> Color(0xFFC8E6C9)         // зелёный
     Status.NON_RESIDENTIAL -> Color(0xFFCFD8DC) // серый
@@ -512,7 +512,7 @@ fun EntranceScreen(
                 // Грубый отказ (ярко-красный) и Ребёнок (голубой со значком) — в одном ряду
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     StatusCard(
-                        label = "Грубый отказ", color = Color(0xFFE53935), contentColor = Color.White,
+                        label = "Грубый отказ", color = Color(0xFFB71C1C), contentColor = Color.White,
                         modifier = Modifier.weight(1f),
                     ) { recordVisit(apt, Status.ROUGH_REFUSED) }
                     StatusCard(
