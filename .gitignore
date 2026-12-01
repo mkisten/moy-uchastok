@@ -13,3 +13,4 @@ local.properties
 captures/
 .externalNativeBuild/
 .cxx/
+replay_pid*.log
