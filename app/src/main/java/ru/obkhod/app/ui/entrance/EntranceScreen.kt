@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MoveUp
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.SentimentVeryDissatisfied
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -790,10 +791,10 @@ private fun ApartmentTile(
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val status = statusColors(apartment.status, dark)
     val stripeColor by animateColorAsState(status.stripe, animationSpec = tween(250), label = "stripe")
-    // «Грубый отказ» — плитка целиком насыщенно-красная, номер белым (опасность видно издалека)
+    // «Грубый отказ» — тот же красный, что и «Отказ»; различает пиктограмма под номером
     val isRough = apartment.status == Status.ROUGH_REFUSED
-    val tileBg = if (isRough) Color(0xFFD32F2F) else status.tint
-    val inkColor = if (isRough) Color.White else status.ink
+    val tileBg = status.tint
+    val inkColor = status.ink
     var tileRoot by remember { mutableStateOf(Offset.Zero) }
     val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     val haptic = LocalHapticFeedback.current
@@ -858,7 +859,7 @@ private fun ApartmentTile(
                 .align(Alignment.CenterStart)
                 .width(5.dp)
                 .matchParentSize()
-                .background(if (isRough) Color(0xFFB71C1C) else stripeColor, RoundedCornerShape(topStart = 14.dp, bottomStart = 14.dp)),
+                .background(stripeColor, RoundedCornerShape(topStart = 14.dp, bottomStart = 14.dp)),
         )
         // Номер и логотип ребёнка (при статусе CHILD) — колонкой по центру, не перекрывая номер
         Column(
@@ -871,14 +872,22 @@ private fun ApartmentTile(
                     fontWeight = FontWeight.Bold,
                     fontFeatureSettings = "tnum",
                 ),
-                color = if (isRough) Color.White else inkColor,
+                color = inkColor,
             )
             if (apartment.status == Status.CHILD) {
                 Icon(
                     Icons.Default.ChildCare,
                     contentDescription = "Ребёнок",
                     modifier = Modifier.size(18.dp),
-                    tint = if (isRough) Color.White else Color(0xFF1565C0),
+                    tint = Color(0xFF1565C0),
+                )
+            } else if (isRough) {
+                // «Грубый отказ»: недовольное лицо — тот же красный фон, что у «Отказа»
+                Icon(
+                    Icons.Default.SentimentVeryDissatisfied,
+                    contentDescription = "Грубый отказ",
+                    modifier = Modifier.size(18.dp),
+                    tint = Color(0xFFD32F2F),
                 )
             }
         }
@@ -964,10 +973,10 @@ private fun HouseTile(
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val status = statusColors(house.status, dark)
     val stripeColor by animateColorAsState(status.stripe, animationSpec = tween(250), label = "stripeH")
-    // «Грубый отказ» — плитка целиком насыщенно-красная, номер белым
+    // «Грубый отказ» — тот же красный, что и «Отказ»; различает пиктограмма под номером
     val isRoughH = house.status == Status.ROUGH_REFUSED
-    val tileBgH = if (isRoughH) Color(0xFFD32F2F) else status.tint
-    val inkColorH = if (isRoughH) Color.White else status.ink
+    val tileBgH = status.tint
+    val inkColorH = status.ink
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     Box(
@@ -1000,14 +1009,22 @@ private fun HouseTile(
                     fontWeight = FontWeight.SemiBold,
                     fontFeatureSettings = "tnum",
                 ),
-                color = if (isRoughH) Color.White else inkColorH,
+                color = inkColorH,
             )
             if (house.status == Status.CHILD) {
                 Icon(
                     Icons.Default.ChildCare,
                     contentDescription = "Ребёнок",
                     modifier = Modifier.size(18.dp),
-                    tint = if (isRoughH) Color.White else Color(0xFF1565C0),
+                    tint = Color(0xFF1565C0),
+                )
+            } else if (isRoughH) {
+                // «Грубый отказ»: недовольное лицо — тот же красный фон, что у «Отказа»
+                Icon(
+                    Icons.Default.SentimentVeryDissatisfied,
+                    contentDescription = "Грубый отказ",
+                    modifier = Modifier.size(18.dp),
+                    tint = Color(0xFFD32F2F),
                 )
             }
         }

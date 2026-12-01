@@ -17,8 +17,9 @@ fun statusColors(status: Status, dark: Boolean): StatusColors = when (status) {
     Status.REFUSED -> StatusColors(
         stripe = Color(0xFFEF5350), tint = Color(0xFFFFCDD2), dot = Color(0xFFEF5350), ink = INK_DARK,
     )
+    // Грубый отказ — тот же красный, что и обычный отказ; различие показывает пиктограмма на плитке
     Status.ROUGH_REFUSED -> StatusColors(
-        stripe = Color(0xFFB71C1C), tint = Color(0xFFEF9A9A), dot = Color(0xFFD32F2F), ink = INK_DARK,
+        stripe = Color(0xFFEF5350), tint = Color(0xFFFFCDD2), dot = Color(0xFFD32F2F), ink = INK_DARK,
     )
     Status.NO_ONE_HOME -> StatusColors(
         stripe = Color(0xFFF9A825), tint = Color(0xFFFFF176), dot = Color(0xFFF9A825), ink = INK_DARK,
